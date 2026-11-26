@@ -100,7 +100,7 @@ html{scroll-behavior:smooth;scrollbar-gutter:stable}body{background-attachment:f
 
 </style>
 
-</head>
+<style>.film139{display:grid!important;grid-template-columns:minmax(75px,110px) 1fr;gap:14px}.art139{background:linear-gradient(145deg,#1d2439,#763345);color:white;padding:12px;min-height:100px;display:grid;align-content:space-between;border-radius:8px}.art139 span{font-size:24px}.art139.tone1{background:linear-gradient(145deg,#142d29,#526f51)}.art139.tone2{background:linear-gradient(145deg,#4a2338,#94522d)}#activeContracts button{margin:4px}#offers139 article{margin:8px 0}</style></head>
 <body>
 <div class="shell">
   <header class="topbar">
@@ -145,12 +145,12 @@ html{scroll-behavior:smooth;scrollbar-gutter:stable}body{background-attachment:f
 
     <section class="page" data-page="castings">
       <div class="section-title"><div><h3>Tüm Seçmeler</h3><p>Reklamdan başrole kadar ilerle.</p></div><div class="badge">Her deneme +1 gün</div></div>
-      <div class="jobs" id="allJobs"></div>
+      <div class="card career-card"><h4>Rol teklifleri</h4><p>İki projeden birini seç. Diğer teklif kapanır.</p><div id="offers139"></div></div><div class="jobs" id="allJobs"></div>
     </section>
 
     <section class="page" data-page="career">
       <div class="section-title"><div><h3>Kariyer</h3><p>Hedeflerini tamamla ve daha iyi ajanslarla çalış.</p></div></div>
-      <div class="career-grid">
+      <div class="card career-card"><h4>Kariyer hedefleri</h4><div id="careerGoals139"></div></div><div class="career-grid">
         <div class="card career-card"><h4>🏆 Kariyer Basamakları</h4><div id="milestones"></div></div>
         <div class="card career-card"><h4>🤝 Ajans</h4><div class="agency" id="agencies"></div></div>
       </div>
@@ -341,7 +341,69 @@ function level(){const f=Math.max(0,Number(state.fame)||0);if(f<50)return 1;retu
 function maxEnergy125(){const l=level();if(l>=50)return 200;if(l>=30)return 150;if(l>=20)return 120;if(l>=10)return 110;return 100}
 function chance(job){let a=agencies.find(x=>x.id===state.agency),m=managers.find(x=>x.id===state.manager);let spec=0;if(['Prestij Film','Tiyatro'].includes(job.type))spec=(state.specialSkills.drama||0)*1.5;if(['Sinema'].includes(job.type))spec=Math.max(state.specialSkills.action||0,state.specialSkills.combat||0)*1.2;if(['Reklam'].includes(job.type))spec=Math.max(state.specialSkills.comedy||0,state.specialSkills.dance||0);if(['Dizi','Platform Dizisi','Başrol'].includes(job.type))spec=(state.specialSkills.diction||0)*1.1;let score=48+(state.skill-job.diff)*1.25+(state.fame-job.fame)*.05+(a?.bonus||0)*20+(m?.chance||0)+state.awards*1.5+spec+(window.rsCarChanceBonus130?.()||0); return Math.max(12,Math.min(96,Math.round(score)))}
 function can(job){return state.skill>=job.skill && state.fame>=job.fame && state.energy>=job.energy}
+function careerBook(){
+  return state.careerBook ||= {round:0,nextDay:1,prestige:0,goals:{},finales:0};
+}
+function careerGoals(){
+  const b=careerBook();
+  return [
+    ['debut','İlk rol',state.roles>=1,'Teklif ücretlerine %5'],
+    ['lead','İlk başrol',state.leadWon || state.filmography.some(f=>f.type==='Başrol'),'Teklif başına +2 şöhret'],
+    ['season','İlk sezon finali',b.finales>0,'Set kararlarında +1 yönetmen ilişkisi']
+  ];
+}
+function offerPair(){
+  const b=careerBook(), n=b.round, lead=state.roles>=3;
+  const titles=[['Gece Vardiyası','Son Perde'],['Kıyı Hattı','Sessiz Şehir'],['Yol Ayrımı','Kayıp Mektup'],['Kırmızı Oda','Kış Bahçesi']];
+  return titles[n%titles.length].map((title,i)=>({
+    title,type:i?(lead?'Başrol':'Dizi'):'Reklam',character:i?'Deniz':'Kampanya yüzü',
+    pay:Math.round((i?2200:6000)*(1+Math.min(3,state.fame/300))*(b.goals.debut?1.05:1)),
+    fame:(i?9:3)+(b.goals.lead?2:0),prestige:i?6:1,icon:i?'📺':'🎞️'
+  }));
+}
+function acceptRole(round,i){
+  const b=careerBook();
+  if(round!==b.round||state.day<b.nextDay||![0,1].includes(i))return;
+  const o=offerPair()[i], f={...o,id:'offer-'+round,day:state.day,rating:'6.0',awards:[]};
+  state.filmography.unshift(f); state.roles++; state.money+=o.pay; state.fame+=o.fame;
+  b.prestige+=o.prestige; b.round++; state.day++; b.nextDay=state.day+3;
+  if(o.type==='Başrol')state.leadWon=true;
+  if(i)state.activeContracts.unshift({id:'series-'+round,filmId:f.id,title:o.title,type:o.type,character:o.character,seasons:1,episode:0,total:4,rating:6,payPerEpisode:Math.round(o.pay*.32),status:'active'});
+  addHistory(o.title+' teklifini kabul ettin.','good'); update();
+}
+function renderOfferDesk(){
+  const b=careerBook(), goals=careerGoals();
+  for(const [key,,qualified] of goals)if(qualified)b.goals[key]=true;
+  document.querySelector('#careerGoals139').innerHTML=goals.map(([k,title,,reward])=>'<p>'+ (b.goals[k]?'✓ ':'○ ')+title+' · '+reward+'</p>').join('');
+  document.querySelector('#offers139').innerHTML='<p>Prestij: '+b.prestige+'</p>'+(state.day<b.nextDay?'Yeni teklifler '+b.nextDay+'. gün gelecek.':offerPair().map((o,i)=>'<article class="contract"><b>'+o.title+'</b><p>'+o.type+' · '+fmt(o.pay)+' · +'+o.fame+' şöhret · +'+o.prestige+' prestij</p><button class="mini-btn primary" onclick="acceptRole('+b.round+','+i+')">Bu rolü seç</button></article>').join(''));
+}
+function decideFinale(index,choice){
+  const c=state.activeContracts[index], b=careerBook();
+  if(!c||c.status!=='finale'||!['renew','exit','transfer'].includes(choice))return;
+  b.finales++;
+  if(choice==='renew'){c.seasons++;c.episode=0;c.status='active';c.payPerEpisode=Math.round(c.payPerEpisode*1.18)}
+  else {c.status='completed'; if(choice==='transfer')b.nextDay=state.day}
+  addHistory(c.title+' · '+({renew:'Yeni sezona imza attın.',exit:'Diziden ayrıldın.',transfer:'Yeni rol tekliflerine geçtin.'}[choice]),'good');
+  update();
+  if(choice==='transfer')document.querySelector('[data-tab="castings"]')?.click();
+}
+function setChoice(index,choice){
+  const c=state.activeContracts[index], cost=choice===0?22:18;
+  if(!c||c.status!=='active'||state.energy<cost||![0,1].includes(choice))return;
+  c.relationship=Math.max(0,Math.min(100,(c.relationship??50)+(choice===0?4:-1)+(careerBook().goals.season?1:0)));
+  if(choice===0)state.energy-=4;
+  c.rating=Math.min(10,Math.max(2.5,Number(c.rating)+(choice===0?.35:-.1)));
+  shootEpisode(c.id);
+}
+function renderContractCards(){
+  document.querySelector('#activeContracts').innerHTML=(state.activeContracts||[]).map((c,i)=>{
+    const actions=c.status==='finale'?[['Yeni sezon · %18 zam','renew'],['Diziden ayrıl','exit'],['Yeni tekliflere geç','transfer']].map(([label,v])=>'<button class="mini-btn" onclick="decideFinale('+i+',\''+v+'\')">'+label+'</button>').join(''):c.status==='active'?'<p>'+['Yönetmen bir prova daha istiyor.','Işık değişti. Sahneyi yeniden alalım mı?','Partnerin son repliği tekrar denemek istiyor.'][c.episode%3]+'</p>'+[22,18].map((cost,j)=>'<button class="mini-btn" '+(state.energy<cost?'disabled':'')+' onclick="setChoice('+i+','+j+')">'+(j?'Mevcut çekimi kullan':'Bir tekrar çek')+' · '+cost+'⚡</button>').join(''):'';
+    return '<article class="contract"><b>'+esc(c.title)+'</b><p>Sezon '+c.seasons+' · Bölüm '+c.episode+'/'+c.total+' · Reyting '+Number(c.rating).toFixed(1)+' · Yönetmen '+(c.relationship??50)+'/100</p><strong>'+({active:'Set kararı',finale:'Sezon finali',completed:'Tamamlandı',cancelled:'İptal edildi'}[c.status]||'')+'</strong><div>'+actions+'</div></article>'
+  }).join('')||'<p>İlk dizini kabul ettiğinde burada çekime başlayabilirsin.</p>';
+}
+
 function update(){
+ renderOfferDesk();
  document.querySelector('#playerName').textContent=state.name||'Oyuncu'; document.querySelector('#avatar').textContent=state.avatar; document.querySelector('#rank').textContent=rank(); document.querySelector('#day').textContent=state.day; document.querySelector('#level').textContent=level();
  document.querySelector('#money').textContent=fmt(state.money); document.querySelector('#fame').textContent=Math.round(state.fame); document.querySelector('#skill').textContent=Math.round(state.skill); document.querySelector('#followers').textContent=Math.round(state.followers).toLocaleString('tr-TR'); document.querySelector('#energyText').textContent=`${Math.round(state.energy)} / ${maxEnergy125()}`; document.querySelector('#energyFill').style.width=Math.max(0,Math.min(100,state.energy/maxEnergy125()*100))+'%';
  ensureDaily(); renderJobs(); renderHistory(); renderCareer(); renderDailyMissions(); renderFanMeet(); renderStudio(); applyTheme(); checkAchievements(); syncButtons(); save();
@@ -366,7 +428,7 @@ function renderDailyMissions(){
  const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);const info=document.querySelector('#dailyBonusInfo');info.textContent=state.dailySetClaimed?'Günün tüm görevleri tamamlandı. Yarın yeni görevler gelir.':all?'Üç görevin de ödülü alındı. Set bonusu birazdan hesabına eklenir.':'Üç görevin ödülünü de alırsan +₺7.500 ve +5 şöhret set bonusu kazanırsın.';
 }
 window.claimDaily=function(id){ensureDaily();const done=(state.dailyProgress[id]||0)>=1;if(!done||state.dailyClaimed[id])return;state.dailyClaimed[id]=true;if(id==='audition'){state.money+=750;state.fame+=2}else if(id==='training'){state.money+=500;state.skill+=1}else if(id==='social'){state.followers+=500}addHistory(`✅ Günlük görev ödülü alındı: ${dailyMissionDefs.find(x=>x.id===id)?.label}.`,'good');const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);if(all&&!state.dailySetClaimed){state.dailySetClaimed=true;state.money+=7500;state.fame+=5;addHistory('✅ Günlük görev setini tamamladın. +₺7.500 ve +5 şöhret.','good');toast('Günlük set bonusu!')}update()}
-function renderFilmography(){const list=document.querySelector('#filmographyList'),count=document.querySelector('#filmographyCount');if(!list||!count)return;const rows=state.filmography||[];count.textContent=rows.length;list.innerHTML=rows.length?rows.map(f=>`<div class="film-card"><div><b>${esc(f.title)}</b><small>${esc(f.character||f.type)} · ${esc(f.type)} · ⭐ ${f.rating||'-'} · Gün ${f.day} · ${fmt(f.pay||0)}</small></div><div class="film-icon">${esc(f.icon||'🎬')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">İlk rolünü kazandığında filmografin burada başlayacak.</div>'}
+function renderFilmography(){const list=document.querySelector('#filmographyList'),count=document.querySelector('#filmographyCount');if(!list||!count)return;const rows=state.filmography||[];count.textContent=rows.length;list.innerHTML=rows.length?rows.map((f,i)=>`<article class="film-card film139"><div class="art139 tone${i%3}"><span>${esc(f.icon||'🎬')}</span><b>${esc(f.title)}</b></div><div><b>${esc(f.character||'Karakter kaydedilmemiş')}</b><small>${esc(f.type)} · Gün ${f.day} · ${fmt(f.pay||0)}</small><small>Reyting: ${esc(String(f.rating||'—'))} · Ödüller: ${(f.awards||[]).map(esc).join(', ')||'Kayıt yok'}</small></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">İlk rolünü kazandığında filmografin burada başlayacak.</div>'}
 function renderFanMeet(){const btn=document.querySelector('#fanMeetBtn'),info=document.querySelector('#fanMeetInfo');if(!btn||!info)return;const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day),ok=state.fame>=50&&state.energy>=20&&state.money>=12000&&wait===0;btn.disabled=!ok;info.textContent=state.fame<50?'En az 50 şöhret gerekli.':wait>0?`${wait} kariyer günü sonra yeniden yapabilirsin.`:state.energy<20?'20 enerji gerekli.':state.money<12000?'₺12.000 gerekli.':'Hazır · ₺12.000 ve 20 enerji harcar.'}
 function fanMeet(){const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day);if(state.fame<50||state.energy<20||state.money<12000||wait>0)return;state.money-=12000;state.energy-=20;state.day++;state.fanMeetReadyDay=state.day+7;const fans=900+Math.floor(Math.random()*1700),fg=5+Math.floor(Math.random()*6);state.followers+=fans;state.fame+=fg;addHistory(`🌟 Hayran buluşması yaptın. +${fans.toLocaleString('tr-TR')} takipçi ve +${fg} şöhret.`,'good');if(Math.random()<.08)maybeScandal('fan');toast('Hayran buluşması çok iyi geçti!');update()}
 function syncButtons(){document.querySelector('#trainBtn').disabled=state.money<5000||state.energy<20; document.querySelector('#socialBtn').disabled=state.energy<10; document.querySelector('#headshotBtn').disabled=state.money<10000||state.energy<12}
@@ -388,7 +450,7 @@ window.meetNpc=function(id){if(state.npcPartner||state.energy<10)return;const n=
 window.dateNpc=function(){if(!state.npcPartner||state.energy<10||state.money<1000)return;const n=romanceNPCs.find(x=>x.id===state.npcPartner);state.energy-=10;state.money-=1000;state.day++;const gain=10+Math.floor(Math.random()*11);state.npcBond=Math.min(100,state.npcBond+gain);if(state.fame>100&&Math.random()<.35){state.followers+=300;addMagazine(`📸 ${n.name} ile birlikte görüntülendin. +300 takipçi.`,'good')}addHistory(`☕ ${n.name} ile buluştun. Yakınlık +${gain}.`,'good');update()}
 window.marryNpc=function(){if(state.npcRelationship!=='dating'||state.npcBond<70||state.money<25000)return;const n=romanceNPCs.find(x=>x.id===state.npcPartner);state.money-=25000;state.day++;state.npcRelationship='married';state.fame+=20;state.followers+=1800;addHistory(`💍 ${n.name} ile evlendin!`,'good');addMagazine(`💒 Yılın magazin haberi: ${state.name} ve ${n.name} evlendi. +20 şöhret.`,'good');update()}
 window.breakNpc=function(){if(!state.npcPartner)return;const n=romanceNPCs.find(x=>x.id===state.npcPartner);const married=state.npcRelationship==='married';state.npcPartner=null;state.npcRelationship='single';state.npcBond=0;state.day++;if(state.fame>80){state.fame=Math.max(0,state.fame-(married?12:5));addMagazine(`💔 ${n.name} ile ${married?'boşandığınız':'ayrıldığınız'} haberi gündeme düştü.`,'bad')}addHistory(`💔 ${n.name} ile ilişkin sona erdi.`,'bad');update()}
-function attendAwards(){if(state.roles<3||state.fame<80||state.energy<25||state.day<state.awardReadyDay)return;state.energy-=25;state.day++;state.awardReadyDay=state.day+15;const c=Math.min(88,18+state.skill*.48+state.fame*.055+state.roles*1.7);const win=Math.random()*100<c;if(win){const names=state.fame>400?['Yılın Oyuncusu','En İyi Başrol','Eleştirmenler Büyük Ödülü']:['Yükselen Yıldız','En İyi Genç Oyuncu','Jüri Özel Ödülü'];const award=names[Math.floor(Math.random()*names.length)];state.awards++;state.fame+=70;state.followers+=6500;state.money+=15000;addHistory(`🏆 <b>${award}</b> ödülünü kazandın!`,'good');addMagazine(`🏆 Ödül gecesinin konuşulan ismi sendin: <b>${award}</b>.`,'good');showResult(true,'Ve ödül senin!',`${award}<br><br>+70 şöhret · +6.500 takipçi · +${fmt(15000)}`)}else{state.fame+=6;state.followers+=450;addHistory('🏅 Ödül gecesinde aday oldun ama bu kez kazanamadın.','bad');showResult(false,'Adaylıkta kaldın','Ödülü başka bir oyuncu aldı. Yine de gecede görünmek +6 şöhret kazandırdı.')}update()}
+function attendAwards(){if(state.roles<3||state.fame<80||state.energy<25||state.day<state.awardReadyDay)return;state.energy-=25;state.day++;state.awardReadyDay=state.day+15;const c=Math.min(88,18+state.skill*.48+state.fame*.055+state.roles*1.7);const win=Math.random()*100<c;if(win){const names=state.fame>400?['Yılın Oyuncusu','En İyi Başrol','Eleştirmenler Büyük Ödülü']:['Yükselen Yıldız','En İyi Genç Oyuncu','Jüri Özel Ödülü'];const award=names[Math.floor(Math.random()*names.length)];state.awards++;const nominated=state.filmography[0];if(nominated)(nominated.awards||=[]).push(award);state.fame+=70;state.followers+=6500;state.money+=15000;addHistory(`🏆 <b>${award}</b> ödülünü kazandın!`,'good');addMagazine(`🏆 Ödül gecesinin konuşulan ismi sendin: <b>${award}</b>.`,'good');showResult(true,'Ve ödül senin!',`${award}<br><br>+70 şöhret · +6.500 takipçi · +${fmt(15000)}`)}else{state.fame+=6;state.followers+=450;addHistory('🏅 Ödül gecesinde aday oldun ama bu kez kazanamadın.','bad');showResult(false,'Adaylıkta kaldın','Ödülü başka bir oyuncu aldı. Yine de gecede görünmek +6 şöhret kazandırdı.')}update()}
 
 </script>
 <script>
@@ -399,14 +461,14 @@ function applyTheme(){const t=state.theme||'midnight';document.body.classList.re
 function marketClass(){const score=state.fame+state.awards*90+state.roles*12+(state.criticScore||50)*2;return score>1100?'S':score>700?'A':score>420?'B':score>220?'C':'D'}
 function careerScore(){return Math.round(state.fame*1.7+state.skill*7+state.awards*120+state.roles*24+(state.followers||0)/600+(state.internationalRoles||0)*90+(state.productions||0)*120)}
 function createProjectMeta(j,earned){const genres={ad:'Reklam',extra:'Gençlik',theatre:'Dram',support:'Gençlik',indie:'Gizem',series:'Drama',stream:'Dark Pop Drama',film:'Aksiyon',prestige:'Prestij Drama',lead:'Prime Time'};const chars=['Aras Demir','Mert Kara','Efe Tan','Deniz Arel','Atlas Yalın','Bora Er','Kuzey Akın','Emir Vural'];const rating=(5.8+Math.random()*3.4).toFixed(1);const box=j.type.includes('Sinema')||j.type.includes('Film')?Math.round(j.pay*(18+Math.random()*55)):0;return {id:j.id+'-'+Date.now(),title:j.title,type:j.type,icon:j.icon,day:state.day,pay:earned,genre:genres[j.id]||'Drama',character:chars[Math.floor(Math.random()*chars.length)],rating,boxOffice:box,critic:Math.round(45+Math.random()*50)}}
-function maybeCreateContract(j,meta){if(!['Dizi','Platform Dizisi','Başrol'].includes(j.type))return;state.activeContracts=state.activeContracts||[];if(state.activeContracts.some(c=>c.title===j.title&&c.status==='active'))return;const eps=j.type==='Başrol'?24:(j.type==='Platform Dizisi'?8:16);state.activeContracts.unshift({id:'c'+Date.now(),title:j.title,type:j.type,character:meta.character,episode:0,total:eps,rating:5.5+Math.random()*2.2,payPerEpisode:Math.round(meta.pay*.32),status:'active',seasons:1});state.activeContracts=state.activeContracts.slice(0,4)}
+function maybeCreateContract(j,meta){if(!['Dizi','Platform Dizisi','Başrol'].includes(j.type))return;state.activeContracts=state.activeContracts||[];if(state.activeContracts.some(c=>c.title===j.title&&c.status==='active'))return;const eps=j.type==='Başrol'?24:(j.type==='Platform Dizisi'?8:16);state.activeContracts.unshift({id:'c'+Date.now(),filmId:meta.id,title:j.title,type:j.type,character:meta.character,episode:0,total:eps,rating:5.5+Math.random()*2.2,payPerEpisode:Math.round(meta.pay*.32),status:'active',seasons:1});state.activeContracts=state.activeContracts.slice(0,4)}
 function renderStudio(){const tr=getTrend();let el=document.querySelector('#industryTrendTitle');if(!el)return;el.textContent=`${tr.icon} Sektör Trendi: ${tr.name}`;document.querySelector('#industryTrendText').textContent=`${tr.types.join(', ')} projelerinde +%${Math.round(tr.pay*100)} kazanç ve +%${Math.round(tr.fame*100)} şöhret bonusu.`;document.querySelector('#industryTrendIcon').textContent=tr.icon;document.querySelector('#careerScoreBadge').textContent=`Kariyer Skoru ${careerScore().toLocaleString('tr-TR')}`;document.querySelector('#criticMetric').textContent=Math.round(state.criticScore||50);document.querySelector('#loyaltyMetric').textContent=Math.round(state.fanLoyalty||20);document.querySelector('#marketMetric').textContent=marketClass();renderManagers();renderSkillTree();renderContracts();renderBrands();renderInternational();renderProduction();renderAchievements();renderPosterFilmography();const ib=document.querySelector('#interviewBtn');const wait=Math.max(0,(state.interviewReadyDay||1)-state.day);ib.disabled=state.fame<35||state.energy<10||wait>0;ib.textContent=wait?`🎤 ${wait} gün sonra röportaj`:'🎤 Röportaja Katıl'}
 function renderManagers(){const box=document.querySelector('#managerList');box.innerHTML=managers.map(m=>`<div class="manager ${state.manager===m.id?'active':''}"><div class="manager-head"><div><b>${m.name}</b><small>${m.desc}</small></div><button class="mini-btn ${state.manager!==m.id?'primary':''}" onclick="chooseManager('${m.id}')" ${(state.manager===m.id||state.fame<m.need||state.money<m.fee)?'disabled':''}>${state.manager===m.id?'Aktif':m.fee?fmt(m.fee):'Seç'}</button></div></div>`).join('')}
 window.chooseManager=function(id){const m=managers.find(x=>x.id===id);if(!m||state.manager===id||state.fame<m.need||state.money<m.fee)return;state.money-=m.fee;state.manager=id;addHistory(`🧑‍💼 ${m.name} artık menajerin.`,'good');toast('Menajer anlaşması tamamlandı');update()}
 function renderSkillTree(){const box=document.querySelector('#skillTree');box.innerHTML=skillDefs.map(s=>{const lvl=state.specialSkills?.[s.id]||0,cost=7000+lvl*6500;return `<div class="skill-node ${lvl?'owned':''}"><div class="skill-head"><div><b>${s.icon} ${s.name}</b><small>${s.desc}</small></div><div class="lvl">${lvl}/10</div></div><button class="mini-btn" style="width:100%;margin-top:8px" onclick="trainSpecial('${s.id}')" ${(lvl>=10||state.money<cost||state.energy<12)?'disabled':''}>Çalış · ${fmt(cost)} · 12⚡</button></div>`}).join('')}
 window.trainSpecial=function(id){const lvl=state.specialSkills[id]||0,cost=7000+lvl*6500;if(lvl>=10||state.money<cost||state.energy<12)return;state.money-=cost;state.energy-=12;state.day++;state.specialSkills[id]=lvl+1;state.skill+=1;addHistory(`🧠 ${skillDefs.find(x=>x.id===id).name} uzmanlığın ${lvl+1}. seviyeye çıktı.`,'good');update()}
-function renderContracts(){const box=document.querySelector('#activeContracts');const rows=(state.activeContracts||[]);box.innerHTML=rows.length?rows.map(c=>`<div class="contract"><div class="contract-head"><div><b>${esc(c.title)}</b><small>${esc(c.character)} · Sezon ${c.seasons} · Bölüm ${c.episode}/${c.total} · Reyting ${Number(c.rating).toFixed(1)}</small></div><span class="badge">${c.status==='active'?'Yayında':c.status==='cancelled'?'İptal Edildi':'Tamamlandı'}</span></div>${c.status==='active'?`<button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="shootEpisode('${c.id}')" ${state.energy<18?'disabled':''}>🎬 Sonraki Bölümü Çek · 18⚡</button>`:''}</div>`).join(''):'<div class="empty">Bir dizi veya platform rolü kazandığında sözleşmen burada görünür.</div>'}
-window.shootEpisode=function(id){const c=(state.activeContracts||[]).find(x=>x.id===id);if(!c||c.status!=='active'||state.energy<18)return;state.energy-=18;state.day++;c.episode++;let delta=(Math.random()-.43)*1.2+(state.skill-35)/160;c.rating=Math.max(2.5,Math.min(10,c.rating+delta));const pay=Math.round(c.payPerEpisode*(1+(managers.find(x=>x.id===state.manager)?.pay||0)/100));state.money+=pay;state.fame+=Math.max(2,Math.round(c.rating/2));state.followers+=Math.round(180*c.rating);state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+1);if(c.rating<3.7&&Math.random()<.55){c.status='cancelled';addMagazine(`📉 <b>${c.title}</b> düşük reyting nedeniyle yayından kaldırıldı.`,'bad')}else if(c.episode>=c.total){if(c.rating>=6.6&&c.seasons<4){c.seasons++;c.episode=0;c.total=Math.max(8,c.total);c.payPerEpisode=Math.round(c.payPerEpisode*1.18);addHistory(`📺 ${c.title} yeni sezon onayı aldı! Bölüm ücretin %18 arttı.`,'good')}else{c.status='completed';addHistory(`🎬 ${c.title} sezon finaliyle tamamlandı.`,'good')}}else addHistory(`📺 ${c.title} ${c.episode}. bölüm çekimi tamamlandı. Reyting ${c.rating.toFixed(1)}.`,'good');update()}
+function renderContracts(){renderContractCards()}
+window.shootEpisode=function(id){const c=(state.activeContracts||[]).find(x=>x.id===id);if(!c||c.status!=='active'||state.energy<18)return;state.energy-=18;state.day++;c.episode++;let delta=(Math.random()-.43)*1.2+(state.skill-35)/160;c.rating=Math.max(2.5,Math.min(10,c.rating+delta));const pay=Math.round(c.payPerEpisode*(1+(managers.find(x=>x.id===state.manager)?.pay||0)/100));state.money+=pay;state.fame+=Math.max(2,Math.round(c.rating/2));state.followers+=Math.round(180*c.rating);state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+1);const film=state.filmography.find(f=>c.filmId?f.id===c.filmId:f.title===c.title&&f.character===c.character);if(film)film.rating=c.rating.toFixed(1);if(c.episode<c.total&&c.rating<3.7&&Math.random()<.55){c.status='cancelled';addMagazine(`📉 <b>${c.title}</b> düşük reyting nedeniyle yayından kaldırıldı.`,'bad')}else if(c.episode>=c.total){c.status='finale';addHistory('Sezon finali: '+c.title+'. Stüdyoda kararını ver.','good')}else addHistory(`📺 ${c.title} ${c.episode}. bölüm çekimi tamamlandı. Reyting ${c.rating.toFixed(1)}.`,'good');update()}
 function renderBrands(){const box=document.querySelector('#brandDeals');if(state.brandDeal){const b=state.brandDeal,wait=Math.max(0,b.readyDay-state.day);box.innerHTML=`<div class="brand-offer"><b>✨ ${esc(b.name)}</b><small>Kampanya yüzüsün · çekim başına ${fmt(b.pay)}</small><button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="shootBrand()" ${wait||state.energy<12?'disabled':''}>${wait?`${wait} gün sonra çekim`:'Kampanya Çekimi Yap'}</button></div>`;return}const offers=[{name:'Luma Wear',need:120,pay:8500},{name:'Volt Mobile',need:260,pay:22000},{name:'Noir Fragrance',need:480,pay:52000}];box.innerHTML=offers.map(b=>`<div class="brand-offer"><b>${b.name}</b><small>${b.need} şöhret · ${fmt(b.pay)} kampanya ücreti</small><button class="mini-btn" style="width:100%;margin-top:8px" onclick="signBrand('${b.name}',${b.pay})" ${state.fame<b.need?'disabled':''}>Anlaş</button></div>`).join('')}
 window.signBrand=function(name,pay){const offer=[{name:'Luma Wear',need:120,pay:8500},{name:'Volt Mobile',need:260,pay:22000},{name:'Noir Fragrance',need:480,pay:52000}].find(x=>x.name===name&&x.pay===pay);if(state.brandDeal||!offer||state.fame<offer.need)return;state.brandDeal={name,pay,readyDay:state.day};addHistory(`🤝 ${name} markasının kampanya yüzü oldun.`,'good');update()};window.shootBrand=function(){const b=state.brandDeal;if(!b||state.day<b.readyDay||state.energy<12)return;state.energy-=12;state.day++;state.money+=b.pay;state.followers+=1200+Math.round(state.fame*4);state.fame+=5;b.readyDay=state.day+8;addHistory(`📸 ${b.name} kampanyası çekildi. ${fmt(b.pay)} kazandın.`,'good');maybeScandal('brand');update()}
 function renderInternational(){const box=document.querySelector('#internationalPanel');const lang=state.specialSkills.language||0;box.innerHTML=`<div class="notice">Yabancı Dil ${lang}/10 · Global roller için 4 seviye ve 300 şöhret gerekir.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px"><button class="mini-btn primary" onclick="globalAudition()" ${(lang<4||state.fame<300||state.energy<28)?'disabled':''}>🌍 Global Seçme</button><button class="mini-btn" onclick="voiceAct()" ${(state.skill<30||state.energy<16)?'disabled':''}>🎙️ Seslendirme</button></div>`}
@@ -3270,7 +3332,7 @@ body input,body select,body textarea{
 })();
 </script>
 
-<script id="rs134Script">(()=>{const VERSION='1.3.8';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';})();</script>
+<script id="rs134Script">(()=>{const VERSION='1.3.9';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';})();</script>
 
 <style id="rs134Style">
 .rs134-lockable{position:relative!important;overflow:hidden!important}
@@ -3293,7 +3355,7 @@ body input,body select,body textarea{
 </style>
 <script id="rs134Script">
 (()=>{
- const VERSION='1.3.8';
+ const VERSION='1.3.9';
 
  // Stable absolute prices. No cumulative multipliers on reload.
  const agencyPrices={starter:60000000,pro:200000000,elite:650000000};
@@ -3413,8 +3475,8 @@ body input,body select,body textarea{
  renderUnlocks134();
 
  const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;
- const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';
- document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';
+ const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';
+ document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';
 })();
 </script>
 <style id="rs134Style">
@@ -3430,6 +3492,6 @@ body input,body select,body textarea{
 #settingsBtn.needs-gender134{position:relative}#settingsBtn.needs-gender134:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;right:3px;top:3px;background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 @media(max-width:700px){.core-gender-setting134{display:grid!important}.core-gender-setting134>div:last-child{min-width:0;width:100%}}
 </style>
-<script id="rs134Script">(()=>{const VERSION='1.3.8';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';})();</script>
+<script id="rs134Script">(()=>{const VERSION='1.3.9';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';})();</script>
 </body>
 </html>
