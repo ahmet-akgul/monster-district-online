@@ -270,9 +270,9 @@ const jobs = [
 ];
 const agencies = [
   {id:'none',name:'Ajanssız',cost:0,bonus:0,need:0,desc:'Kazanç bonusu yok.'},
-  {id:'starter',name:'Mavi Sahne Ajans',cost:250000,bonus:.08,need:35,desc:'Rol kazançlarına %8 bonus.'},
-  {id:'pro',name:'Spotlight Menajerlik',cost:900000,bonus:.18,need:140,desc:'Rol kazançlarına %18 bonus.'},
-  {id:'elite',name:'Golden Cast',cost:2250000,bonus:.30,need:350,desc:'Rol kazançlarına %30 bonus.'}
+  {id:'starter',name:'Mavi Sahne Ajans',cost:500000,bonus:.08,need:35,desc:'Rol kazançlarına %8 bonus.'},
+  {id:'pro',name:'Spotlight Menajerlik',cost:1800000,bonus:.18,need:140,desc:'Rol kazançlarına %18 bonus.'},
+  {id:'elite',name:'Golden Cast',cost:4500000,bonus:.30,need:350,desc:'Rol kazançlarına %30 bonus.'}
 ];
 const milestones = [
   {label:'İlk rolünü kap',sub:'En az bir seçmeyi başarıyla geç.',test:s=>s.roles>=1},
@@ -295,9 +295,9 @@ const dailyMissionDefs=[
 ];
 const managers=[
  {id:'none',name:'Kendi Başına',fee:0,chance:0,pay:0,crisis:0,need:0,desc:'Komisyon yok, bonus yok.'},
- {id:'mert',name:'Mert Aydın',fee:325000,chance:7,pay:4,crisis:0,need:35,desc:'+%7 seçme şansı · +%4 kazanç'},
- {id:'vera',name:'Vera Talent',fee:1100000,chance:4,pay:12,crisis:15,need:140,desc:'+%12 kazanç · kriz riski azalır'},
- {id:'nova',name:'Nova Global',fee:3000000,chance:10,pay:15,crisis:25,need:360,desc:'Global kariyer · +%10 şans · +%15 kazanç'}
+ {id:'mert',name:'Mert Aydın',fee:650000,chance:7,pay:4,crisis:0,need:35,desc:'+%7 seçme şansı · +%4 kazanç'},
+ {id:'vera',name:'Vera Talent',fee:2200000,chance:4,pay:12,crisis:15,need:140,desc:'+%12 kazanç · kriz riski azalır'},
+ {id:'nova',name:'Nova Global',fee:6000000,chance:10,pay:15,crisis:25,need:360,desc:'Global kariyer · +%10 şans · +%15 kazanç'}
 ];
 const skillDefs=[
  {id:'drama',icon:'🎭',name:'Drama',desc:'Prestij ve dramatik rollerde bonus'},
@@ -331,7 +331,7 @@ let selectedGender134='';
 let onlineToken=localStorage.getItem('rolSeninOnlineToken')||'';
 let onlineData=null, activeChat='', onlineTimer=null, cloudTimer=null;
 
-function load(){const raw=localStorage.getItem('rolSeninSave'); if(raw){try{state={...state,...JSON.parse(raw)}}catch(e){} if(state.name&&!state.genderLocked134){state.gender='';state.genderLocked134=false}} else document.querySelector('#startModal').classList.add('show');}
+function load(){const raw=localStorage.getItem('rolSeninSave'); if(raw){try{state={...state,...JSON.parse(raw)}}catch(e){} if(state.name&&!state.genderLocked134){state.gender='';state.genderLocked134=false}if(!state.episodeCountFixed137){(state.activeContracts||[]).forEach(c=>{if(c.status==='active'&&Number.isFinite(Number(c.episode)))c.episode=Math.max(0,Number(c.episode)-1)});state.episodeCountFixed137=true}} else document.querySelector('#startModal').classList.add('show');}
 function save(){localStorage.setItem('rolSeninSave',JSON.stringify(state)); scheduleCloudSync();}
 function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function ensureDaily(){const k=todayKey();if(state.dailyKey!==k){state.dailyKey=k;state.dailyProgress={audition:0,training:0,social:0};state.dailyClaimed={audition:false,training:false,social:false};state.dailySetClaimed=false}}
@@ -343,11 +343,11 @@ function chance(job){let a=agencies.find(x=>x.id===state.agency),m=managers.find
 function can(job){return state.skill>=job.skill && state.fame>=job.fame && state.energy>=job.energy}
 function update(){
  document.querySelector('#playerName').textContent=state.name||'Oyuncu'; document.querySelector('#avatar').textContent=state.avatar; document.querySelector('#rank').textContent=rank(); document.querySelector('#day').textContent=state.day; document.querySelector('#level').textContent=level();
- document.querySelector('#money').textContent=fmt(state.money); document.querySelector('#fame').textContent=Math.round(state.fame); document.querySelector('#skill').textContent=Math.round(state.skill); document.querySelector('#followers').textContent=Math.round(state.followers).toLocaleString('tr-TR'); document.querySelector('#energyText').textContent=`${Math.round(state.energy)} / ${maxEnergy125()}`; document.querySelector('#energyFill').style.width=Math.max(0,Math.min(100,(state.energy/maxEnergy125())*100))+'%';
+ document.querySelector('#money').textContent=fmt(state.money); document.querySelector('#fame').textContent=Math.round(state.fame); document.querySelector('#skill').textContent=Math.round(state.skill); document.querySelector('#followers').textContent=Math.round(state.followers).toLocaleString('tr-TR'); document.querySelector('#energyText').textContent=`${Math.round(state.energy)} / ${maxEnergy125()}`; document.querySelector('#energyFill').style.width=Math.max(0,Math.min(100,state.energy/maxEnergy125()*100))+'%';
  ensureDaily(); renderJobs(); renderHistory(); renderCareer(); renderDailyMissions(); renderFanMeet(); renderStudio(); applyTheme(); checkAchievements(); syncButtons(); save();
 }
 function jobCard(j){const locked=state.skill<j.skill||state.fame<j.fame; const enoughEnergy=state.energy>=j.energy; const c=chance(j),tr=getTrend(),hot=tr.types.includes(j.type); return `<article class="card job ${locked?'locked':''}"><div class="job-top"><div><div class="job-type">${j.type}${hot?' · 🔥 TREND':''}</div><h4>${j.title}</h4></div><div class="job-icon">${j.icon}</div></div><p>${j.desc}</p><div class="chips"><span class="chip">🎭 ${j.skill} oyunculuk</span><span class="chip">⭐ ${j.fame} şöhret</span><span class="chip">⚡ ${j.energy}</span>${hot?'<span class="chip">📈 sektör bonusu</span>':''}</div><div class="pay">${fmt(Math.round(j.pay*(hot?1+tr.pay:1)))}</div><div class="success">Başarı şansı: %${c}</div><button onclick="audition('${j.id}')" ${(!can(j))?'disabled':''}>${locked?'Şartları Tamamla':!enoughEnergy?'Enerji Gerekli':'Seçme Sahnesine Gir'}</button></article>`}
-function renderJobs(){document.querySelector('#allJobs').innerHTML=jobs.map(jobCard).join(''); const avail=jobs.filter(j=>state.skill>=j.skill&&state.fame>=j.fame).slice(-3); document.querySelector('#homeJobs').innerHTML=(avail.length?avail:jobs.slice(0,3)).map(jobCard).join(''); document.querySelector('#homeBadge').textContent=`${Math.max(avail.length,3)} fırsat`}
+function renderJobs(){document.querySelector('#allJobs').innerHTML=jobs.map(jobCard).join(''); const avail=jobs.filter(j=>state.skill>=j.skill&&state.fame>=j.fame).slice(-3); document.querySelector('#homeJobs').innerHTML=(avail.length?avail:jobs.slice(0,3)).map(jobCard).join(''); document.querySelector('#homeBadge').textContent=`${avail.length} uygun seçme`}
 function addHistory(text,kind=''){state.history.unshift({text,kind,day:state.day});state.history=state.history.slice(0,80)}
 function addMagazine(text,kind=''){state.magazine.unshift({text,kind,day:state.day});state.magazine=state.magazine.slice(0,35)}
 function renderHistory(){const empty='<div class="event">Henüz bir gelişme yok. İlk seçmene gir!</div>'; const html=state.history.length?state.history.map(e=>`<div class="event ${e.kind}">${e.text}<time>Kariyer günü ${e.day}</time></div>`).join(''):empty; document.querySelector('#homeHistory').innerHTML=state.history.length?state.history.slice(0,6).map(e=>`<div class="event ${e.kind}">${e.text}<time>Kariyer günü ${e.day}</time></div>`).join(''):empty; document.querySelector('#fullHistory').innerHTML=html; document.querySelector('#magazineHistory').innerHTML=state.magazine.length?state.magazine.map(e=>`<div class="event ${e.kind}">${e.text}<time>Kariyer günü ${e.day}</time></div>`).join(''):'<div class="event">Şimdilik magazin gündemi sakin.</div>'}
@@ -356,19 +356,19 @@ function renderCareer(){
  document.querySelector('#agencies').innerHTML=agencies.map(a=>`<div class="agency-option ${state.agency===a.id?'selected':''}"><div class="row"><div><b>${a.name}</b><small>${a.desc}</small></div><b>${a.cost?fmt(a.cost):'Ücretsiz'}</b></div><button onclick="chooseAgency('${a.id}')" ${(state.agency===a.id||state.fame<a.need||state.money<a.cost)?'disabled':''}>${state.agency===a.id?'Aktif':state.fame<a.need?`${a.need} şöhret gerekli`:state.money<a.cost?'Para yetersiz':'Anlaş'}</button></div>`).join('');
  document.querySelector('#awardsCount').textContent=state.awards; document.querySelector('#scandalsCount').textContent=state.scandals; renderFilmography();
  const awardReady=state.roles>=3&&state.fame>=80&&state.energy>=25&&state.day>=state.awardReadyDay;
- document.querySelector('#awardBtn').disabled=!awardReady; document.querySelector('#awardInfo').textContent=state.roles<3?'En az 3 rol gerekli.':state.fame<80?'En az 80 şöhret gerekli.':state.day<state.awardReadyDay?`${state.awardReadyDay-state.day} kariyer günü sonra yeniden aday olabilirsin.`:'Adaylık açık · 25 enerji harcar.';
+ document.querySelector('#awardBtn').disabled=!awardReady; document.querySelector('#awardInfo').textContent=state.roles<3?'En az 3 rol gerekli.':state.fame<80?'En az 80 şöhret gerekli.':state.day<state.awardReadyDay?`${state.awardReadyDay-state.day} kariyer günü sonra yeniden aday olabilirsin.`:state.energy<25?'25 enerji gerekli.':'Adaylık açık · 25 enerji harcar.';
  renderRomance();
 }
 function renderRomance(){const box=document.querySelector('#romancePanel'); if(!state.npcPartner){box.innerHTML=`<div class="romance-list">${romanceNPCs.map(n=>`<div class="romance-person"><div><b>${n.emoji} ${n.name}</b><small>${n.job}</small></div><button onclick="meetNpc('${n.id}')" ${state.energy<10?'disabled':''}>Tanış</button></div>`).join('')}</div>`;return} const n=romanceNPCs.find(x=>x.id===state.npcPartner); const status=state.npcRelationship==='married'?'Evli':'Sevgili'; box.innerHTML=`<div class="romance-person" style="margin-top:10px"><div><b>${n.emoji} ${n.name}</b><small>${status} · Yakınlık ${state.npcBond}/100</small></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px"><button onclick="dateNpc()" ${state.energy<10||state.money<1000?'disabled':''}>☕ Buluşma</button>${state.npcRelationship==='dating'?`<button onclick="marryNpc()" ${state.npcBond<70||state.money<25000?'disabled':''}>💍 Evlen</button>`:''}<button onclick="breakNpc()" style="grid-column:1/-1">💔 İlişkiyi Bitir</button></div>`}
 function renderDailyMissions(){
  ensureDaily();const box=document.querySelector('#dailyMissions');if(!box)return;
  box.innerHTML=dailyMissionDefs.map(m=>{const progress=Math.min(m.need,state.dailyProgress[m.id]||0),done=progress>=m.need,claimed=!!state.dailyClaimed[m.id];return `<div class="mission ${done?'done':''}"><div class="mission-icon">${m.icon}</div><div><b>${m.label}</b><small>${progress}/${m.need} · ${m.reward}</small></div><button class="online-btn mini ${done&&!claimed?'primary':''}" onclick="claimDaily('${m.id}')" ${!done||claimed?'disabled':''}>${claimed?'Alındı':'Al'}</button></div>`}).join('');
- const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);const info=document.querySelector('#dailyBonusInfo');info.textContent=state.dailySetClaimed?'Günün tüm görevleri tamamlandı. Yarın yeni görevler gelir.':all?'Üç görevin de ödülü alındı. Set bonusu birazdan hesabına eklenir.':'Üç görevin ödülünü de alırsan +₺1.500 ve +5 şöhret set bonusu kazanırsın.';
+ const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);const info=document.querySelector('#dailyBonusInfo');info.textContent=state.dailySetClaimed?'Günün tüm görevleri tamamlandı. Yarın yeni görevler gelir.':all?'Üç görevin de ödülü alındı. Set bonusu birazdan hesabına eklenir.':'Üç görevin ödülünü de alırsan +₺7.500 ve +5 şöhret set bonusu kazanırsın.';
 }
-window.claimDaily=function(id){ensureDaily();const done=(state.dailyProgress[id]||0)>=1;if(!done||state.dailyClaimed[id])return;state.dailyClaimed[id]=true;if(id==='audition'){state.money+=750;state.fame+=2}else if(id==='training'){state.money+=500;state.skill+=1}else if(id==='social'){state.followers+=500}addHistory(`✅ Günlük görev ödülü alındı: ${dailyMissionDefs.find(x=>x.id===id)?.label}.`,'good');const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);if(all&&!state.dailySetClaimed){state.dailySetClaimed=true;state.money+=1500;state.fame+=5;addHistory('✅ Günlük görev setini tamamladın. +₺1.500 ve +5 şöhret.','good');toast('Günlük set bonusu!')}update()}
+window.claimDaily=function(id){ensureDaily();const done=(state.dailyProgress[id]||0)>=1;if(!done||state.dailyClaimed[id])return;state.dailyClaimed[id]=true;if(id==='audition'){state.money+=750;state.fame+=2}else if(id==='training'){state.money+=500;state.skill+=1}else if(id==='social'){state.followers+=500}addHistory(`✅ Günlük görev ödülü alındı: ${dailyMissionDefs.find(x=>x.id===id)?.label}.`,'good');const all=dailyMissionDefs.every(m=>state.dailyClaimed[m.id]);if(all&&!state.dailySetClaimed){state.dailySetClaimed=true;state.money+=7500;state.fame+=5;addHistory('✅ Günlük görev setini tamamladın. +₺7.500 ve +5 şöhret.','good');toast('Günlük set bonusu!')}update()}
 function renderFilmography(){const list=document.querySelector('#filmographyList'),count=document.querySelector('#filmographyCount');if(!list||!count)return;const rows=state.filmography||[];count.textContent=rows.length;list.innerHTML=rows.length?rows.map(f=>`<div class="film-card"><div><b>${esc(f.title)}</b><small>${esc(f.character||f.type)} · ${esc(f.type)} · ⭐ ${f.rating||'-'} · Gün ${f.day} · ${fmt(f.pay||0)}</small></div><div class="film-icon">${esc(f.icon||'🎬')}</div></div>`).join(''):'<div class="empty" style="grid-column:1/-1">İlk rolünü kazandığında filmografin burada başlayacak.</div>'}
-function renderFanMeet(){const btn=document.querySelector('#fanMeetBtn'),info=document.querySelector('#fanMeetInfo');if(!btn||!info)return;const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day),ok=state.fame>=50&&state.energy>=20&&state.money>=1200&&wait===0;btn.disabled=!ok;info.textContent=state.fame<50?'En az 50 şöhret gerekli.':wait>0?`${wait} kariyer günü sonra yeniden yapabilirsin.`:state.energy<20?'20 enerji gerekli.':state.money<1200?'₺1.200 gerekli.':'Hazır · ₺1.200 ve 20 enerji harcar.'}
-function fanMeet(){const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day);if(state.fame<50||state.energy<20||state.money<1200||wait>0)return;state.money-=1200;state.energy-=20;state.day++;state.fanMeetReadyDay=state.day+7;const fans=900+Math.floor(Math.random()*1700),fg=5+Math.floor(Math.random()*6);state.followers+=fans;state.fame+=fg;addHistory(`🌟 Hayran buluşması yaptın. +${fans.toLocaleString('tr-TR')} takipçi ve +${fg} şöhret.`,'good');if(Math.random()<.08)maybeScandal('fan');toast('Hayran buluşması çok iyi geçti!');update()}
+function renderFanMeet(){const btn=document.querySelector('#fanMeetBtn'),info=document.querySelector('#fanMeetInfo');if(!btn||!info)return;const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day),ok=state.fame>=50&&state.energy>=20&&state.money>=12000&&wait===0;btn.disabled=!ok;info.textContent=state.fame<50?'En az 50 şöhret gerekli.':wait>0?`${wait} kariyer günü sonra yeniden yapabilirsin.`:state.energy<20?'20 enerji gerekli.':state.money<12000?'₺12.000 gerekli.':'Hazır · ₺12.000 ve 20 enerji harcar.'}
+function fanMeet(){const wait=Math.max(0,(state.fanMeetReadyDay||1)-state.day);if(state.fame<50||state.energy<20||state.money<12000||wait>0)return;state.money-=12000;state.energy-=20;state.day++;state.fanMeetReadyDay=state.day+7;const fans=900+Math.floor(Math.random()*1700),fg=5+Math.floor(Math.random()*6);state.followers+=fans;state.fame+=fg;addHistory(`🌟 Hayran buluşması yaptın. +${fans.toLocaleString('tr-TR')} takipçi ve +${fg} şöhret.`,'good');if(Math.random()<.08)maybeScandal('fan');toast('Hayran buluşması çok iyi geçti!');update()}
 function syncButtons(){document.querySelector('#trainBtn').disabled=state.money<5000||state.energy<20; document.querySelector('#socialBtn').disabled=state.energy<10; document.querySelector('#headshotBtn').disabled=state.money<10000||state.energy<12}
 function toast(t){const x=document.querySelector('#toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1900)}
 function maybeScandal(source=''){if(state.fame<40)return;const mgr=managers.find(x=>x.id===state.manager);const risk=Math.min(.15,.035+state.fame/6000)*(1-(mgr?.crisis||0)/100);if(Math.random()>risk)return;const events=[
@@ -399,21 +399,21 @@ function applyTheme(){const t=state.theme||'midnight';document.body.classList.re
 function marketClass(){const score=state.fame+state.awards*90+state.roles*12+(state.criticScore||50)*2;return score>1100?'S':score>700?'A':score>420?'B':score>220?'C':'D'}
 function careerScore(){return Math.round(state.fame*1.7+state.skill*7+state.awards*120+state.roles*24+(state.followers||0)/600+(state.internationalRoles||0)*90+(state.productions||0)*120)}
 function createProjectMeta(j,earned){const genres={ad:'Reklam',extra:'Gençlik',theatre:'Dram',support:'Gençlik',indie:'Gizem',series:'Drama',stream:'Dark Pop Drama',film:'Aksiyon',prestige:'Prestij Drama',lead:'Prime Time'};const chars=['Aras Demir','Mert Kara','Efe Tan','Deniz Arel','Atlas Yalın','Bora Er','Kuzey Akın','Emir Vural'];const rating=(5.8+Math.random()*3.4).toFixed(1);const box=j.type.includes('Sinema')||j.type.includes('Film')?Math.round(j.pay*(18+Math.random()*55)):0;return {id:j.id+'-'+Date.now(),title:j.title,type:j.type,icon:j.icon,day:state.day,pay:earned,genre:genres[j.id]||'Drama',character:chars[Math.floor(Math.random()*chars.length)],rating,boxOffice:box,critic:Math.round(45+Math.random()*50)}}
-function maybeCreateContract(j,meta){if(!['Dizi','Platform Dizisi','Başrol'].includes(j.type))return;state.activeContracts=state.activeContracts||[];if(state.activeContracts.some(c=>c.title===j.title&&c.status==='active'))return;const eps=j.type==='Başrol'?24:(j.type==='Platform Dizisi'?8:16);state.activeContracts.unshift({id:'c'+Date.now(),title:j.title,type:j.type,character:meta.character,episode:1,total:eps,rating:5.5+Math.random()*2.2,payPerEpisode:Math.round(meta.pay*.32),status:'active',seasons:1});state.activeContracts=state.activeContracts.slice(0,4)}
+function maybeCreateContract(j,meta){if(!['Dizi','Platform Dizisi','Başrol'].includes(j.type))return;state.activeContracts=state.activeContracts||[];if(state.activeContracts.some(c=>c.title===j.title&&c.status==='active'))return;const eps=j.type==='Başrol'?24:(j.type==='Platform Dizisi'?8:16);state.activeContracts.unshift({id:'c'+Date.now(),title:j.title,type:j.type,character:meta.character,episode:0,total:eps,rating:5.5+Math.random()*2.2,payPerEpisode:Math.round(meta.pay*.32),status:'active',seasons:1});state.activeContracts=state.activeContracts.slice(0,4)}
 function renderStudio(){const tr=getTrend();let el=document.querySelector('#industryTrendTitle');if(!el)return;el.textContent=`${tr.icon} Sektör Trendi: ${tr.name}`;document.querySelector('#industryTrendText').textContent=`${tr.types.join(', ')} projelerinde +%${Math.round(tr.pay*100)} kazanç ve +%${Math.round(tr.fame*100)} şöhret bonusu.`;document.querySelector('#industryTrendIcon').textContent=tr.icon;document.querySelector('#careerScoreBadge').textContent=`Kariyer Skoru ${careerScore().toLocaleString('tr-TR')}`;document.querySelector('#criticMetric').textContent=Math.round(state.criticScore||50);document.querySelector('#loyaltyMetric').textContent=Math.round(state.fanLoyalty||20);document.querySelector('#marketMetric').textContent=marketClass();renderManagers();renderSkillTree();renderContracts();renderBrands();renderInternational();renderProduction();renderAchievements();renderPosterFilmography();const ib=document.querySelector('#interviewBtn');const wait=Math.max(0,(state.interviewReadyDay||1)-state.day);ib.disabled=state.fame<35||state.energy<10||wait>0;ib.textContent=wait?`🎤 ${wait} gün sonra röportaj`:'🎤 Röportaja Katıl'}
 function renderManagers(){const box=document.querySelector('#managerList');box.innerHTML=managers.map(m=>`<div class="manager ${state.manager===m.id?'active':''}"><div class="manager-head"><div><b>${m.name}</b><small>${m.desc}</small></div><button class="mini-btn ${state.manager!==m.id?'primary':''}" onclick="chooseManager('${m.id}')" ${(state.manager===m.id||state.fame<m.need||state.money<m.fee)?'disabled':''}>${state.manager===m.id?'Aktif':m.fee?fmt(m.fee):'Seç'}</button></div></div>`).join('')}
 window.chooseManager=function(id){const m=managers.find(x=>x.id===id);if(!m||state.manager===id||state.fame<m.need||state.money<m.fee)return;state.money-=m.fee;state.manager=id;addHistory(`🧑‍💼 ${m.name} artık menajerin.`,'good');toast('Menajer anlaşması tamamlandı');update()}
-function renderSkillTree(){const box=document.querySelector('#skillTree');box.innerHTML=skillDefs.map(s=>{const lvl=state.specialSkills?.[s.id]||0,cost=700+lvl*650;return `<div class="skill-node ${lvl?'owned':''}"><div class="skill-head"><div><b>${s.icon} ${s.name}</b><small>${s.desc}</small></div><div class="lvl">${lvl}/10</div></div><button class="mini-btn" style="width:100%;margin-top:8px" onclick="trainSpecial('${s.id}')" ${(lvl>=10||state.money<cost||state.energy<12)?'disabled':''}>Çalış · ${fmt(cost)} · 12⚡</button></div>`}).join('')}
-window.trainSpecial=function(id){const lvl=state.specialSkills[id]||0,cost=700+lvl*650;if(lvl>=10||state.money<cost||state.energy<12)return;state.money-=cost;state.energy-=12;state.day++;state.specialSkills[id]=lvl+1;state.skill+=1;addHistory(`🧠 ${skillDefs.find(x=>x.id===id).name} uzmanlığın ${lvl+1}. seviyeye çıktı.`,'good');update()}
-function renderContracts(){const box=document.querySelector('#activeContracts');const rows=(state.activeContracts||[]);box.innerHTML=rows.length?rows.map(c=>`<div class="contract"><div class="contract-head"><div><b>${esc(c.title)}</b><small>${esc(c.character)} · Sezon ${c.seasons} · Bölüm ${c.episode}/${c.total} · Reyting ${Number(c.rating).toFixed(1)}</small></div><span class="badge">${c.status==='active'?'Yayında':'Bitti'}</span></div>${c.status==='active'?`<button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="shootEpisode('${c.id}')" ${state.energy<18?'disabled':''}>🎬 Sonraki Bölümü Çek · 18⚡</button>`:''}</div>`).join(''):'<div class="empty">Bir dizi veya platform rolü kazandığında sözleşmen burada görünür.</div>'}
-window.shootEpisode=function(id){const c=(state.activeContracts||[]).find(x=>x.id===id);if(!c||c.status!=='active'||state.energy<18)return;state.energy-=18;state.day++;c.episode++;let delta=(Math.random()-.43)*1.2+(state.skill-35)/160;c.rating=Math.max(2.5,Math.min(10,c.rating+delta));const pay=Math.round(c.payPerEpisode*(1+(managers.find(x=>x.id===state.manager)?.pay||0)/100));state.money+=pay;state.fame+=Math.max(2,Math.round(c.rating/2));state.followers+=Math.round(180*c.rating);state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+1);if(c.rating<3.7&&Math.random()<.55){c.status='cancelled';addMagazine(`📉 <b>${c.title}</b> düşük reyting nedeniyle yayından kaldırıldı.`,'bad')}else if(c.episode>c.total){if(c.rating>=6.6&&c.seasons<4){c.seasons++;c.episode=1;c.total=Math.max(8,c.total);c.payPerEpisode=Math.round(c.payPerEpisode*1.18);addHistory(`📺 ${c.title} yeni sezon onayı aldı! Bölüm ücretin %18 arttı.`,'good')}else{c.status='completed';addHistory(`🎬 ${c.title} sezon finaliyle tamamlandı.`,'good')}}else addHistory(`📺 ${c.title} ${c.episode}. bölüm çekimi tamamlandı. Reyting ${c.rating.toFixed(1)}.`,'good');update()}
+function renderSkillTree(){const box=document.querySelector('#skillTree');box.innerHTML=skillDefs.map(s=>{const lvl=state.specialSkills?.[s.id]||0,cost=7000+lvl*6500;return `<div class="skill-node ${lvl?'owned':''}"><div class="skill-head"><div><b>${s.icon} ${s.name}</b><small>${s.desc}</small></div><div class="lvl">${lvl}/10</div></div><button class="mini-btn" style="width:100%;margin-top:8px" onclick="trainSpecial('${s.id}')" ${(lvl>=10||state.money<cost||state.energy<12)?'disabled':''}>Çalış · ${fmt(cost)} · 12⚡</button></div>`}).join('')}
+window.trainSpecial=function(id){const lvl=state.specialSkills[id]||0,cost=7000+lvl*6500;if(lvl>=10||state.money<cost||state.energy<12)return;state.money-=cost;state.energy-=12;state.day++;state.specialSkills[id]=lvl+1;state.skill+=1;addHistory(`🧠 ${skillDefs.find(x=>x.id===id).name} uzmanlığın ${lvl+1}. seviyeye çıktı.`,'good');update()}
+function renderContracts(){const box=document.querySelector('#activeContracts');const rows=(state.activeContracts||[]);box.innerHTML=rows.length?rows.map(c=>`<div class="contract"><div class="contract-head"><div><b>${esc(c.title)}</b><small>${esc(c.character)} · Sezon ${c.seasons} · Bölüm ${c.episode}/${c.total} · Reyting ${Number(c.rating).toFixed(1)}</small></div><span class="badge">${c.status==='active'?'Yayında':c.status==='cancelled'?'İptal Edildi':'Tamamlandı'}</span></div>${c.status==='active'?`<button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="shootEpisode('${c.id}')" ${state.energy<18?'disabled':''}>🎬 Sonraki Bölümü Çek · 18⚡</button>`:''}</div>`).join(''):'<div class="empty">Bir dizi veya platform rolü kazandığında sözleşmen burada görünür.</div>'}
+window.shootEpisode=function(id){const c=(state.activeContracts||[]).find(x=>x.id===id);if(!c||c.status!=='active'||state.energy<18)return;state.energy-=18;state.day++;c.episode++;let delta=(Math.random()-.43)*1.2+(state.skill-35)/160;c.rating=Math.max(2.5,Math.min(10,c.rating+delta));const pay=Math.round(c.payPerEpisode*(1+(managers.find(x=>x.id===state.manager)?.pay||0)/100));state.money+=pay;state.fame+=Math.max(2,Math.round(c.rating/2));state.followers+=Math.round(180*c.rating);state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+1);if(c.rating<3.7&&Math.random()<.55){c.status='cancelled';addMagazine(`📉 <b>${c.title}</b> düşük reyting nedeniyle yayından kaldırıldı.`,'bad')}else if(c.episode>=c.total){if(c.rating>=6.6&&c.seasons<4){c.seasons++;c.episode=0;c.total=Math.max(8,c.total);c.payPerEpisode=Math.round(c.payPerEpisode*1.18);addHistory(`📺 ${c.title} yeni sezon onayı aldı! Bölüm ücretin %18 arttı.`,'good')}else{c.status='completed';addHistory(`🎬 ${c.title} sezon finaliyle tamamlandı.`,'good')}}else addHistory(`📺 ${c.title} ${c.episode}. bölüm çekimi tamamlandı. Reyting ${c.rating.toFixed(1)}.`,'good');update()}
 function renderBrands(){const box=document.querySelector('#brandDeals');if(state.brandDeal){const b=state.brandDeal,wait=Math.max(0,b.readyDay-state.day);box.innerHTML=`<div class="brand-offer"><b>✨ ${esc(b.name)}</b><small>Kampanya yüzüsün · çekim başına ${fmt(b.pay)}</small><button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="shootBrand()" ${wait||state.energy<12?'disabled':''}>${wait?`${wait} gün sonra çekim`:'Kampanya Çekimi Yap'}</button></div>`;return}const offers=[{name:'Luma Wear',need:120,pay:8500},{name:'Volt Mobile',need:260,pay:22000},{name:'Noir Fragrance',need:480,pay:52000}];box.innerHTML=offers.map(b=>`<div class="brand-offer"><b>${b.name}</b><small>${b.need} şöhret · ${fmt(b.pay)} kampanya ücreti</small><button class="mini-btn" style="width:100%;margin-top:8px" onclick="signBrand('${b.name}',${b.pay})" ${state.fame<b.need?'disabled':''}>Anlaş</button></div>`).join('')}
-window.signBrand=function(name,pay){state.brandDeal={name,pay,readyDay:state.day};addHistory(`🤝 ${name} markasının kampanya yüzü oldun.`,'good');update()};window.shootBrand=function(){const b=state.brandDeal;if(!b||state.day<b.readyDay||state.energy<12)return;state.energy-=12;state.day++;state.money+=b.pay;state.followers+=1200+Math.round(state.fame*4);state.fame+=5;b.readyDay=state.day+8;addHistory(`📸 ${b.name} kampanyası çekildi. ${fmt(b.pay)} kazandın.`,'good');maybeScandal('brand');update()}
+window.signBrand=function(name,pay){const offer=[{name:'Luma Wear',need:120,pay:8500},{name:'Volt Mobile',need:260,pay:22000},{name:'Noir Fragrance',need:480,pay:52000}].find(x=>x.name===name&&x.pay===pay);if(state.brandDeal||!offer||state.fame<offer.need)return;state.brandDeal={name,pay,readyDay:state.day};addHistory(`🤝 ${name} markasının kampanya yüzü oldun.`,'good');update()};window.shootBrand=function(){const b=state.brandDeal;if(!b||state.day<b.readyDay||state.energy<12)return;state.energy-=12;state.day++;state.money+=b.pay;state.followers+=1200+Math.round(state.fame*4);state.fame+=5;b.readyDay=state.day+8;addHistory(`📸 ${b.name} kampanyası çekildi. ${fmt(b.pay)} kazandın.`,'good');maybeScandal('brand');update()}
 function renderInternational(){const box=document.querySelector('#internationalPanel');const lang=state.specialSkills.language||0;box.innerHTML=`<div class="notice">Yabancı Dil ${lang}/10 · Global roller için 4 seviye ve 300 şöhret gerekir.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px"><button class="mini-btn primary" onclick="globalAudition()" ${(lang<4||state.fame<300||state.energy<28)?'disabled':''}>🌍 Global Seçme</button><button class="mini-btn" onclick="voiceAct()" ${(state.skill<30||state.energy<16)?'disabled':''}>🎙️ Seslendirme</button></div>`}
 window.globalAudition=function(){if((state.specialSkills.language||0)<4||state.fame<300||state.energy<28)return;state.energy-=28;state.day++;const ok=Math.random()*100<Math.min(88,38+state.skill*.45+(state.specialSkills.language||0)*5+(managers.find(x=>x.id===state.manager)?.chance||0));if(ok){const pay=65000+Math.round(state.fame*85);state.money+=pay;state.fame+=90;state.followers+=18000;state.internationalRoles=(state.internationalRoles||0)+1;state.filmography.unshift({id:'global-'+Date.now(),title:'Northline',type:'Global Streaming',icon:'🌍',day:state.day,pay,genre:'Thriller',character:'Deniz Akay',rating:'8.1',boxOffice:0,critic:84});addHistory(`🌍 İlk global projen: Northline. ${fmt(pay)} kazandın!`,'good');showResult(true,'Global rol senin!','Uluslararası kariyerin resmen başladı.')}else{state.skill+=2;addHistory('🌍 Global seçmede elendin ama +2 oyunculuk deneyimi kazandın.','bad');showResult(false,'Callback gelmedi','Global seçme zordu; deneyim kazandın.')}update()}
 window.voiceAct=function(){if(state.skill<30||state.energy<16)return;state.energy-=16;state.day++;const pay=3500+state.skill*120;state.money+=pay;state.voiceRoles=(state.voiceRoles||0)+1;state.skill+=1;state.fame+=2;addHistory(`🎙️ Bir animasyon/oyun seslendirme işi yaptın. ${fmt(pay)} kazandın.`,'good');update()}
-function renderProduction(){const box=document.querySelector('#productionPanel');if(!state.productionCompany){box.innerHTML=`<div class="notice">Kendi şirketin için 500 şöhret ve ₺150.000 sermaye gerekiyor.</div><button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="openCompany()" ${(state.fame<500||state.money<150000)?'disabled':''}>🏢 Yapım Şirketini Kur · ₺150.000</button>`;return}box.innerHTML=`<div class="notice"><b>${esc(state.productionCompany.name)}</b> · ${state.productions||0} yapım</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px"><button class="mini-btn" onclick="produceOwn('Dizi',60000)" ${state.money<60000?'disabled':''}>📺 Dizi<br>${fmt(60000)}</button><button class="mini-btn" onclick="produceOwn('Film',110000)" ${state.money<110000?'disabled':''}>🎥 Film<br>${fmt(110000)}</button><button class="mini-btn" onclick="produceOwn('Prestij Film',180000)" ${state.money<180000?'disabled':''}>🏆 Prestij<br>${fmt(180000)}</button></div>`}
-window.openCompany=function(){if(state.fame<500||state.money<150000)return;state.money-=150000;state.productionCompany={name:(state.name||'Yıldız')+' Studios'};state.productions=0;addHistory(`🏢 ${state.productionCompany.name} kuruldu. Artık yapımcısın!`,'good');update()};window.produceOwn=function(type,budget){if(!state.productionCompany||state.money<budget)return;state.money-=budget;state.energy=Math.max(0,state.energy-25);state.day+=3;const quality=Math.min(95,35+state.skill*.45+state.criticScore*.25+Math.random()*22);const success=Math.random()*100<quality;const revenue=Math.round(budget*(success?(1.2+Math.random()*2.4):(.25+Math.random()*.55)));state.money+=revenue;state.productions=(state.productions||0)+1;state.fame+=success?45:8;state.criticScore=Math.max(0,Math.min(100,state.criticScore+(success?4:-5)));state.filmography.unshift({id:'own-'+Date.now(),title:`${state.productionCompany.name}: Proje ${state.productions}`,type:'Yapımcı · '+type,icon:'🏢',day:state.day,pay:revenue-budget,genre:type,character:'Yapımcı',rating:(success?7+Math.random()*2:3.5+Math.random()*2).toFixed(1),boxOffice:revenue,critic:Math.round(quality)});addHistory(`${success?'🎉':'📉'} Kendi ${type.toLowerCase()} projen ${success?'başarılı oldu':'beklentinin altında kaldı'}. Net ${fmt(revenue-budget)}.` ,success?'good':'bad');update()}
+function renderProduction(){const box=document.querySelector('#productionPanel');if(!state.productionCompany){box.innerHTML=`<div class="notice">Kendi şirketin için 500 şöhret ve ₺1.500.000 sermaye gerekiyor.</div><button class="mini-btn primary" style="width:100%;margin-top:8px" onclick="openCompany()" ${(state.fame<500||state.money<1500000)?'disabled':''}>🏢 Yapım Şirketini Kur · ₺1.500.000</button>`;return}box.innerHTML=`<div class="notice"><b>${esc(state.productionCompany.name)}</b> · ${state.productions||0} yapım</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px"><button class="mini-btn" onclick="produceOwn('Dizi',600000)" ${state.money<600000||state.energy<25?'disabled':''}>📺 Dizi<br>${fmt(600000)}</button><button class="mini-btn" onclick="produceOwn('Film',1100000)" ${state.money<1100000||state.energy<25?'disabled':''}>🎥 Film<br>${fmt(1100000)}</button><button class="mini-btn" onclick="produceOwn('Prestij Film',1800000)" ${state.money<1800000||state.energy<25?'disabled':''}>🏆 Prestij<br>${fmt(1800000)}</button></div>`}
+window.openCompany=function(){if(state.fame<500||state.money<1500000)return;state.money-=1500000;state.productionCompany={name:(state.name||'Yıldız')+' Studios'};state.productions=0;addHistory(`🏢 ${state.productionCompany.name} kuruldu. Artık yapımcısın!`,'good');update()};window.produceOwn=function(type,budget){if(!state.productionCompany||state.money<budget||state.energy<25)return;state.money-=budget;state.energy-=25;state.day+=3;const quality=Math.min(95,35+state.skill*.45+state.criticScore*.25+Math.random()*22);const success=Math.random()*100<quality;const revenue=Math.round(budget*(success?(1.2+Math.random()*2.4):(.25+Math.random()*.55)));state.money+=revenue;state.productions=(state.productions||0)+1;state.fame+=success?45:8;state.criticScore=Math.max(0,Math.min(100,state.criticScore+(success?4:-5)));state.filmography.unshift({id:'own-'+Date.now(),title:`${state.productionCompany.name}: Proje ${state.productions}`,type:'Yapımcı · '+type,icon:'🏢',day:state.day,pay:revenue-budget,genre:type,character:'Yapımcı',rating:(success?7+Math.random()*2:3.5+Math.random()*2).toFixed(1),boxOffice:revenue,critic:Math.round(quality)});addHistory(`${success?'🎉':'📉'} Kendi ${type.toLowerCase()} projen ${success?'başarılı oldu':'beklentinin altında kaldı'}. Net ${fmt(revenue-budget)}.` ,success?'good':'bad');update()}
 function checkAchievements(){state.achievements=state.achievements||[];achievementDefs.forEach(a=>{if(a.test(state)&&!state.achievements.includes(a.id)){state.achievements.push(a.id);state.fame+=3;toast(`🏆 Başarım: ${a.name}`)}})}
 function renderAchievements(){const box=document.querySelector('#achievementList');box.innerHTML=achievementDefs.map(a=>`<div class="achievement ${state.achievements?.includes(a.id)?'done':''}"><b>${state.achievements?.includes(a.id)?'✓':'○'} ${a.name}</b><small>${a.desc}</small></div>`).join('')}
 function renderPosterFilmography(){const box=document.querySelector('#posterFilmography');const rows=(state.filmography||[]).slice(0,6);box.innerHTML=rows.length?rows.map(f=>`<div class="poster"><b>${esc(f.title)}</b><small>${esc(f.character||f.type)} · ⭐ ${f.rating||'-'} ${f.boxOffice?`· Gişe ${fmt(f.boxOffice)}`:''}</small></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Henüz posterlik bir projen yok.</div>'}
@@ -539,12 +539,12 @@ document.querySelector('#dmOpenInbox').onclick=openMessenger103;document.querySe
 // Long-career systems: self-contained and based on state deltas, so original gameplay stays untouched.
 function ensureLong103(){if(!state.long103){state.long103={week:1,weekStartDay:state.day,base:{roles:state.roles,skill:state.skill,followers:state.followers},claimed:false,contacts:{director:0,producer:0,casting:0},offerReady:{director:false,producer:false,casting:false},rivalWins:0,rivalLosses:0,lastRivalDay:0,nextEventDay:state.day,eventIndex:0}}const L=state.long103;if(state.day>=L.weekStartDay+7){L.week++;L.weekStartDay=state.day;L.base={roles:state.roles,skill:state.skill,followers:state.followers};L.claimed=false;L.eventIndex=(L.eventIndex+1)%4;L.nextEventDay=Math.min(L.nextEventDay,state.day)}}
 function progressLong103(){ensureLong103();const L=state.long103;return {roles:Math.max(0,state.roles-L.base.roles),skill:Math.max(0,state.skill-L.base.skill),followers:Math.max(0,state.followers-L.base.followers)}}
-function renderLong103(){const box=document.querySelector('#longCareerHub');if(!box)return;ensureLong103();const L=state.long103,p=progressLong103(),all=p.roles>=3&&p.skill>=6&&p.followers>=1800;document.querySelector('#careerWeekPill').textContent=`Hafta ${L.week}`;const contacts=[['director','🎬 Yönetmen Olivia Reed',L.contacts.director],['producer','🎞️ Yapımcı Ethan Cole',L.contacts.producer],['casting','🎭 Casting Sophia Grant',L.contacts.casting]];const events=[['🎬 Film Festivali','Şöhret ve eleştirmen prestiji'],['🎭 Oyunculuk Masterclass','Oyunculuk ve uzmanlık gelişimi'],['🤝 Casting Fuarı','Sektör bağlantısı ve takipçi'],['✨ Büyük Gala','Şöhret, fan ve magazin fırsatı']];const ev=events[L.eventIndex];const rivalPower=Math.round(20+state.day*.65+state.fame*.12+state.skill*.55);const myPower=Math.round(state.skill*1.2+state.fame*.16+state.awards*10+state.roles*2);box.innerHTML=`<div class="long-grid"><div class="long-box"><h5>📅 Haftalık Hedefler</h5><div class="goal-line ${p.roles>=3?'done':''}"><span>3 yeni rol kazan</span><b>${Math.min(p.roles,3)}/3</b></div><div class="goal-line ${p.skill>=6?'done':''}"><span>+6 oyunculuk geliştir</span><b>${Math.min(p.skill,6)}/6</b></div><div class="goal-line ${p.followers>=1800?'done':''}"><span>+1.800 takipçi</span><b>${Math.min(p.followers,1800).toLocaleString('tr-TR')}/1.800</b></div><button class="${all&&!L.claimed?'primary':''}" onclick="claimWeekly103()" ${!all||L.claimed?'disabled':''}>${L.claimed?'Ödül Alındı':'Hafta Ödülü · ₺8.000 + 18 ⭐'}</button></div><div class="long-box"><h5>🤝 Sektör Bağlantıları</h5>${contacts.map(c=>`<div class="contact-row"><div class="goal-line"><span>${c[1]}</span><b>${c[2]}/100</b></div><div class="contact-meter"><i style="width:${c[2]}%"></i></div><button onclick="network103('${c[0]}')" ${state.energy<10||state.money<900?'disabled':''}>Bağ Kur · ₺900</button>${c[2]>=45?`<button class="primary" style="margin-top:5px" onclick="contactOffer103('${c[0]}')">Özel Teklif</button>`:''}</div>`).join('')}</div><div class="long-box"><h5>⚔️ Kariyer Rakibi</h5><p><b>Deniz Arca</b> sen oynadıkça gelişiyor. Kariyer düellosu enerji harcar; kazanırsan sektör gündemine çıkarsın.</p><div class="goal-line"><span>Senin güç</span><b>${myPower}</b></div><div class="goal-line"><span>Deniz</span><b>${rivalPower}</b></div><div class="goal-line"><span>Seri</span><b>${L.rivalWins}G / ${L.rivalLosses}M</b></div><button class="primary" onclick="challengeRival103()" ${state.energy<18||state.day-L.lastRivalDay<2?'disabled':''}>Düelloya Gir · 18 ⚡</button></div><div class="long-box"><h5>🎪 Haftanın Etkinliği</h5><p><b>${ev[0]}</b><br>${ev[1]}</p><div class="goal-line"><span>Katılım</span><b>${state.day>=L.nextEventDay?'Hazır':`${L.nextEventDay-state.day} gün`}</b></div><button class="primary" onclick="sectorEvent103()" ${state.day<L.nextEventDay||state.energy<15||state.money<1500?'disabled':''}>Katıl · ₺1.500 · 15 ⚡</button></div></div>`}
+function renderLong103(){const box=document.querySelector('#longCareerHub');if(!box)return;ensureLong103();const L=state.long103,p=progressLong103(),all=p.roles>=3&&p.skill>=6&&p.followers>=1800;document.querySelector('#careerWeekPill').textContent=`Hafta ${L.week}`;const contacts=[['director','🎬 Yönetmen Olivia Reed',L.contacts.director],['producer','🎞️ Yapımcı Ethan Cole',L.contacts.producer],['casting','🎭 Casting Sophia Grant',L.contacts.casting]];const events=[['🎬 Film Festivali','Şöhret ve eleştirmen prestiji'],['🎭 Oyunculuk Masterclass','Oyunculuk ve uzmanlık gelişimi'],['🤝 Casting Fuarı','Sektör bağlantısı ve takipçi'],['✨ Büyük Gala','Şöhret, fan ve magazin fırsatı']];const ev=events[L.eventIndex];const rivalPower=Math.round(20+state.day*.65+state.fame*.12+state.skill*.55);const myPower=Math.round(state.skill*1.2+state.fame*.16+state.awards*10+state.roles*2);box.innerHTML=`<div class="long-grid"><div class="long-box"><h5>📅 Haftalık Hedefler</h5><div class="goal-line ${p.roles>=3?'done':''}"><span>3 yeni rol kazan</span><b>${Math.min(p.roles,3)}/3</b></div><div class="goal-line ${p.skill>=6?'done':''}"><span>+6 oyunculuk geliştir</span><b>${Math.min(p.skill,6)}/6</b></div><div class="goal-line ${p.followers>=1800?'done':''}"><span>+1.800 takipçi</span><b>${Math.min(p.followers,1800).toLocaleString('tr-TR')}/1.800</b></div><button class="${all&&!L.claimed?'primary':''}" onclick="claimWeekly103()" ${!all||L.claimed?'disabled':''}>${L.claimed?'Ödül Alındı':'Hafta Ödülü · ₺8.000 + 18 ⭐'}</button></div><div class="long-box"><h5>🤝 Sektör Bağlantıları</h5>${contacts.map(c=>`<div class="contact-row"><div class="goal-line"><span>${c[1]}</span><b>${c[2]}/100</b></div><div class="contact-meter"><i style="width:${c[2]}%"></i></div><button onclick="network103('${c[0]}')" ${state.energy<10||state.money<900?'disabled':''}>Bağ Kur · ₺900</button>${c[2]>=45?`<button class="primary" style="margin-top:5px" onclick="contactOffer103('${c[0]}')">Özel Teklif</button>`:''}</div>`).join('')}</div><div class="long-box"><h5>⚔️ Kariyer Rakibi</h5><p><b>Deniz Arca</b> sen oynadıkça gelişiyor. Kariyer düellosu enerji harcar; kazanırsan sektör gündemine çıkarsın.</p><div class="goal-line"><span>Senin güç</span><b>${myPower}</b></div><div class="goal-line"><span>Deniz</span><b>${rivalPower}</b></div><div class="goal-line"><span>Seri</span><b>${L.rivalWins}G / ${L.rivalLosses}M</b></div><button class="primary" onclick="challengeRival103()" ${state.energy<18||state.day-L.lastRivalDay<2?'disabled':''}>Düelloya Gir · 18 ⚡</button></div><div class="long-box"><h5>🎪 Haftanın Etkinliği</h5><p><b>${ev[0]}</b><br>${ev[1]}</p><div class="goal-line"><span>Katılım</span><b>${state.day>=L.nextEventDay?'Hazır':`${L.nextEventDay-state.day} gün`}</b></div><button class="primary" onclick="sectorEvent103()" ${state.day<L.nextEventDay||state.energy<15||state.money<15000?'disabled':''}>Katıl · ₺15.000 · 15 ⚡</button></div></div>`}
 window.claimWeekly103=function(){ensureLong103();const p=progressLong103(),L=state.long103;if(L.claimed||p.roles<3||p.skill<6||p.followers<1800)return;L.claimed=true;state.money+=8000;state.fame+=18;addHistory('📅 Haftalık kariyer hedeflerinin tamamını bitirdin. +₺8.000 ve +18 şöhret.','good');toast('Haftalık hedef tamamlandı!');update()}
-window.network103=function(id){ensureLong103();if(state.money<900||state.energy<10)return;state.money-=900;state.energy-=10;state.day++;const gain=10+Math.floor(Math.random()*11);state.long103.contacts[id]=Math.min(100,(state.long103.contacts[id]||0)+gain);state.fame+=1;addHistory(`🤝 Sektör bağlantını güçlendirdin. +${gain} ilişki.`,'good');toast('Yeni sektör bağlantısı');update()}
+window.network103=function(id){ensureLong103();if(state.money<9000||state.energy<10)return;state.money-=9000;state.energy-=10;state.day++;const gain=10+Math.floor(Math.random()*11);state.long103.contacts[id]=Math.min(100,(state.long103.contacts[id]||0)+gain);state.fame+=1;addHistory(`🤝 Sektör bağlantını güçlendirdin. +${gain} ilişki.`,'good');toast('Yeni sektör bağlantısı');update()}
 window.contactOffer103=function(id){ensureLong103();const L=state.long103;if((L.contacts[id]||0)<45||L.offerReady[id])return;L.offerReady[id]=true;const reward=id==='director'?{m:8500,f:16,fol:900,text:'özel kısa film rolü'}:id==='producer'?{m:12500,f:12,fol:700,text:'platform projesi teklifi'}:{m:6000,f:10,fol:1500,text:'özel casting kampanyası'};state.money+=reward.m;state.fame+=reward.f;state.followers+=reward.fol;state.roles++;addHistory(`🎟️ Bağlantın sayesinde ${reward.text} aldın. ${fmt(reward.m)} kazandın.`,'good');toast('Özel sektör teklifi!');update()}
 window.challengeRival103=function(){ensureLong103();const L=state.long103;if(state.energy<18||state.day-L.lastRivalDay<2)return;state.energy-=18;state.day++;L.lastRivalDay=state.day;const my=state.skill*1.2+state.fame*.16+state.awards*10+state.roles*2+Math.random()*35,rv=20+state.day*.65+state.fame*.12+state.skill*.55+Math.random()*35;if(my>=rv){L.rivalWins++;state.money+=5000;state.fame+=12;state.followers+=700;addHistory('⚔️ Kariyer düellosunda Deniz Arca’yı geçtin. +12 şöhret.','good');toast('Rakibini geçtin!')}else{L.rivalLosses++;state.fame=Math.max(0,state.fame-2);state.skill+=1;addHistory('⚔️ Deniz Arca bu düelloda öne geçti. Deneyimden +1 oyunculuk kazandın.','bad');toast('Bu düelloyu rakip aldı')}update()}
-window.sectorEvent103=function(){ensureLong103();const L=state.long103;if(state.day<L.nextEventDay||state.energy<15||state.money<1500)return;state.money-=1500;state.energy-=15;state.day++;L.nextEventDay=state.day+7;const i=L.eventIndex;L.eventIndex=(L.eventIndex+1)%4;if(i===0){state.fame+=15;state.criticScore=Math.min(100,(state.criticScore||50)+4)}else if(i===1){state.skill+=4;state.careerXP=(state.careerXP||0)+25}else if(i===2){state.followers+=1400;L.contacts.casting=Math.min(100,L.contacts.casting+10)}else{state.fame+=10;state.followers+=1000;state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+5)}addHistory('🎪 Haftalık sektör etkinliğine katıldın ve yeni kariyer fırsatları yakaladın.','good');toast('Sektör etkinliği tamamlandı');update()}
+window.sectorEvent103=function(){ensureLong103();const L=state.long103;if(state.day<L.nextEventDay||state.energy<15||state.money<15000)return;state.money-=15000;state.energy-=15;state.day++;L.nextEventDay=state.day+7;const i=L.eventIndex;L.eventIndex=(L.eventIndex+1)%4;if(i===0){state.fame+=15;state.criticScore=Math.min(100,(state.criticScore||50)+4)}else if(i===1){state.skill+=4;state.careerXP=(state.careerXP||0)+25}else if(i===2){state.followers+=1400;L.contacts.casting=Math.min(100,L.contacts.casting+10)}else{state.fame+=10;state.followers+=1000;state.fanLoyalty=Math.min(100,(state.fanLoyalty||20)+5)}addHistory('🎪 Haftalık sektör etkinliğine katıldın ve yeni kariyer fırsatları yakaladın.','good');toast('Sektör etkinliği tamamlandı');update()}
 
 const baseUpdate103=update;update=function(){ensureLong103();baseUpdate103();renderLong103();if(onlineToken)loadInbox103(true);updateScroll103()};update();
 </script>
@@ -848,7 +848,7 @@ body:not(.ui-lounge) .social114{background:#0d0e11;color:#f7f7f8}.ui-modern .soc
    <section class="social114-page" data-s114-page="profile">
     <div class="social114-hero"><div class="social114-user"><div class="social114-avatar" id="social114ProfileAv">🎬</div><div><b id="social114ProfileName">Oyuncu</b><small id="social114ProfileHandle">@oyuncu</small></div></div></div>
     <div class="social114-profile-grid"><div class="social114-profile-box"><b id="social114ProfilePosts">0</b><span>Toplam gönderi</span></div><div class="social114-profile-box"><b id="social114ProfileLikes">0</b><span>Toplam beğeni</span></div><div class="social114-profile-box"><b id="social114ProfileComments">0</b><span>Toplam yorum</span></div><div class="social114-profile-box"><b id="social114ProfileGrowth">+0</b><span>Sosyal medyadan takipçi</span></div></div>
-    <div class="social114-tip" id="social114ProfileTip">Düzenli paylaşım yaptıkça profilin güçlenir.</div>
+    <div class="social114-tip" id="social114ProfileTip">Düzenli paylaşım yaptıkça profilin güçlenir.</div><div class="social114-section-title rs128-profile-posts-title"><b>Gönderilerim</b><span>Kendi paylaşımların</span></div><div class="social114-feed" id="social128ProfileFeed"></div><div class="social114-section-title rs128-profile-post-title"><b>Gönderilerin</b><span>Profilinde görünen paylaşımlar</span></div><div class="social114-feed" id="rs128ProfilePosts"></div>
    </section>
   </div>
   <div class="social114-toast" id="social114Toast">Paylaşıldı</div>
@@ -856,46 +856,107 @@ body:not(.ui-lounge) .social114{background:#0d0e11;color:#f7f7f8}.ui-modern .soc
 </div>
 <script id="rs114SocialScript">
 (()=>{
- const VERSION='1.1.4';
+ const VERSION='1.2.8';
  const captions=[
-  'ben çok sexy’im!',
-  'bugün de başrol benim.',
-  'kamera beni seviyor, ben de kamerayı.',
-  'setteyim, gerisi gerçekten detay.',
-  'biraz şöhret, biraz kaos.',
-  'sessiz olun, yıldız çalışıyor.',
-  'günün spoilerı: yine çok iyiyim.',
-  'bu bölümde aura biraz fazla kaçmış.',
-  'rol değil, hayat tarzı.',
-  'yakında herkes bu sahneyi konuşacak.'
+  'bugün de başrol benim.','kamera beni seviyor, ben de kamerayı.','setteyim, gerisi gerçekten detay.',
+  'biraz şöhret, biraz kaos.','sessiz olun, yıldız çalışıyor.','günün spoilerı: yine çok iyiyim.',
+  'bu bölümde aura biraz fazla kaçmış.','rol değil, hayat tarzı.','yakında herkes bu sahneyi konuşacak.',
+  'bugünün enerjisi: kamera önü.','kuliste küçük bir mola 🎭','yeni proje, yeni dönem.','ışıklar açılınca ben.'
  ];
- const styleNames={selfie:'🤳 Selfie',set:'🎬 Set',gala:'✨ Gala',backstage:'🎭 Kulisten'};
+ const styleNames={selfie:'🤳 Selfie',set:'🎬 Set',gala:'✨ Gala',backstage:'🎭 Kulisten',text:'✍️ Yazı'};
  const styleMult={selfie:1,set:1.12,gala:1.28,backstage:1.16};
+ const commentPool=[
+  'başrol enerjisi resmen.','bu paylaşımı bekliyordum 😭','çok iyi çıkmışsın.','yeni projeyi ne zaman açıklıyorsun?',
+  'aura yine tavanda.','kamera seni gerçekten seviyor.','kulisten daha çok paylaş lütfen.','bu bölüm kesin olay olacak.',
+  'stil aşırı iyi olmuş.','Rol Social bugün bunun için açıldı.','set vibes >>>','şu projeyi izlemem lazım.',
+  'çok doğal olmuş.','bu caption iyiymiş yalnız 😭','fan club burada.','yeni saç / stil çok iyi.',
+  'premiere ne zaman?','bu post viral olur.','oyunculuk + aura kombosu.','sen hep mi bu kadar coolsun?',
+  'bir sonraki rolü tahmin ediyorum 👀','basın bunu konuşacak.','çok tatlı olmuş ya.','bu karakteri özledik.',
+  'ışık çok iyi yakalamış.','set arkası içerik istiyoruz.','yine timeline benim oldu.','ikon davranışı.',
+  'bu sahneden spoiler ver artık.','çok güçlü bir dönem geliyor gibi.','foto direkt posterlik.','captiona ayrı güldüm.',
+  'bugünün en iyi postu.','şöhret yakışmış.','enerji çok iyi geliyor ekrandan.','bu proje patlar.'
+ ];
+ const commentNames=['@dizidelisi','@setgunlugu','@sinemakolik','@fanclub','@magazingozu','@oyuncusever','@geceekrani','@castingroom','@popcorntr','@rolsever','@kamerarkasi','@premiereclub'];
  const app=document.querySelector('#social114'),socialBtn=document.querySelector('#socialBtn'),close=document.querySelector('#social114Close'),caption=document.querySelector('#social114Caption'),dice=document.querySelector('#social114Dice'),share=document.querySelector('#social114Share'),preview=document.querySelector('#social114Preview'),previewTop=document.querySelector('#social114PreviewTop'),previewCap=document.querySelector('#social114PreviewCap'),count=document.querySelector('#social114Count'),cost=document.querySelector('#social114Cost');
- let type='photo',style='selfie',tab='feed';
+ let type='photo',style='selfie',tab='feed',remoteFeed=[];
  function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
  function handle(){return '@'+String(state.name||'oyuncu').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/gi,'').slice(0,18)}
  function ensure(){if(!state.social114||typeof state.social114!=='object')state.social114={posts:[],likes:0,comments:0,growth:0,viral:0};if(!Array.isArray(state.social114.posts))state.social114.posts=[];return state.social114}
  function cfg(){if(type==='text')return{energy:6,min:100,max:330,fameChance:.34,fameMax:2};return{energy:10,min:210,max:620,fameChance:.66,fameMax:3}}
  function fmt(n){n=Number(n)||0;return n>=1000000?(n/1000000).toFixed(n>=10000000?0:1)+'M':n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':String(n)}
- function setTab(next){tab=next;document.querySelectorAll('[data-s114-tab]').forEach(b=>b.classList.toggle('active',b.dataset.s114Tab===tab));document.querySelectorAll('[data-s114-page]').forEach(p=>p.classList.toggle('active',p.dataset.s114Page===tab));render()}
+ function localNorm(p){return {...p,is_self:true,actor_name:state.name||'Oyuncu',avatar:state.avatar||'🎬',nickname:handle().slice(1),created_at:null,_local:true}}
+ function remoteNorm(p){return {...p,type:p.type||p.post_type,followers:Number(p.followers||0),likes:Number(p.likes||0),comments:Number(p.comments||0),day:Number(p.day||1),is_self:!!p.is_self,_local:false}}
+ function sig(p){return [String(p.caption||''),Number(p.day||0),String(p.type||''),String(p.style||'')].join('|')}
+ function allFeed(){
+   const d=ensure(),rem=(remoteFeed||[]).map(remoteNorm),seen=new Set(rem.filter(x=>x.is_self).map(sig));
+   const local=d.posts.map(localNorm).filter(x=>!seen.has(sig(x)));
+   return [...local,...rem].sort((a,b)=>{
+     const ta=a.created_at?Date.parse(a.created_at):Number(a.id||0),tb=b.created_at?Date.parse(b.created_at):Number(b.id||0);
+     return (tb||0)-(ta||0)
+   }).slice(0,40);
+ }
+ function ownFeed(){return allFeed().filter(x=>x.is_self).slice(0,24)}
+ function postHash(p){const str=String(p.id||'')+String(p.caption||'')+String(p.nickname||'');let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h}
+ function commentsFor(p){
+   let h=postHash(p),n=p.viral?5:3+(h%2),out=[];
+   for(let i=0;i<n;i++){h=(h*1664525+1013904223)>>>0;const name=commentNames[h%commentNames.length];h=(h*1664525+1013904223)>>>0;const text=commentPool[h%commentPool.length];out.push({name,text})}
+   return out;
+ }
+ function setTab(next){tab=next;document.querySelectorAll('[data-s114-tab]').forEach(b=>b.classList.toggle('active',b.dataset.s114Tab===tab));document.querySelectorAll('[data-s114-page]').forEach(p=>p.classList.toggle('active',p.dataset.s114Page===tab));render();if(tab==='feed'||tab==='profile')loadRemoteFeed(true)}
  function setType(next){type=next;document.querySelectorAll('[data-s114-type]').forEach(b=>b.classList.toggle('active',b.dataset.s114Type===type));const styles=document.querySelector('#social114Styles');if(styles)styles.style.display=type==='photo'?'flex':'none';syncComposer()}
  function setStyle(next){style=next;document.querySelectorAll('[data-s114-style]').forEach(b=>b.classList.toggle('active',b.dataset.s114Style===style));syncComposer()}
- function syncComposer(){const c=cfg(),txt=(caption?.value||'').trim()||'caption burada görünecek.';if(preview){preview.classList.toggle('text',type==='text')}if(previewTop)previewTop.textContent=type==='text'?'✍️ Yazı · şimdi':`${styleNames[style]} · şimdi`;if(previewCap)previewCap.textContent=txt;if(count)count.textContent=`${caption?.value.length||0} / 160`;if(cost)cost.textContent=`-${c.energy} ⚡`;if(share){share.disabled=state.energy<c.energy;share.textContent=`Paylaş · -${c.energy} ⚡`}}
- function feedCard(p){return `<article class="social114-card ${p.viral?'social114-viral':''}"><div class="social114-card-head"><div class="social114-card-av">${esc(state.avatar||'🎬')}</div><div><b>${esc(state.name||'Oyuncu')}</b><small>${esc(p.dayLabel||('Gün '+p.day))} · Rol Social</small></div>${p.viral?'<span class="social114-badge">🔥 VİRAL</span>':''}</div>${p.type==='photo'?`<div class="social114-photo"><span>${esc(styleNames[p.style]||'📸 Fotoğraf')}</span></div>`:''}<div class="social114-caption">${esc(p.caption)}</div><div class="social114-eng"><span>♥ ${fmt(p.likes)}</span><span>💬 ${fmt(p.comments)}</span><span>↗ +${fmt(p.followers)} takipçi</span></div></article>`}
- function render(){const d=ensure();const name=state.name||'Oyuncu',av=state.avatar||'🎬',h=handle();document.querySelector('#social114Handle').textContent=h;document.querySelector('#social114HeroAv').textContent=av;document.querySelector('#social114HeroName').textContent=name;document.querySelector('#social114Followers').textContent=fmt(state.followers);document.querySelector('#social114Posts').textContent=d.posts.length;document.querySelector('#social114Viral').textContent=d.viral;document.querySelector('#social114ProfileAv').textContent=av;document.querySelector('#social114ProfileName').textContent=name;document.querySelector('#social114ProfileHandle').textContent=h;document.querySelector('#social114ProfilePosts').textContent=d.posts.length;document.querySelector('#social114ProfileLikes').textContent=fmt(d.likes);document.querySelector('#social114ProfileComments').textContent=fmt(d.comments);document.querySelector('#social114ProfileGrowth').textContent='+'+fmt(d.growth);const feed=document.querySelector('#social114Feed');if(feed)feed.innerHTML=d.posts.length?d.posts.slice().reverse().slice(0,12).map(feedCard).join(''):'<div class="social114-empty"><div style="font-size:30px;margin-bottom:8px">📱</div><b>Henüz paylaşım yok.</b><br><span>＋ Paylaş sekmesinden ilk gönderini oluştur.</span></div>';const tip=document.querySelector('#social114ProfileTip');if(tip)tip.innerHTML=d.viral?`🔥 <b>${d.viral} gönderin viral oldu.</b> Sosyal medya kariyerin ciddi şekilde büyüyor.`:'Düzenli paylaşım yaptıkça profilin güçlenir. Viral gönderiler takipçi artışını hızlandırır.';syncComposer()}
- function open(){ensure();app?.classList.add('show');app?.setAttribute('aria-hidden','false');setTab('feed');render()}
+ function syncComposer(){const c=cfg(),txt=(caption?.value||'').trim()||'caption burada görünecek.';if(preview)preview.classList.toggle('text',type==='text');if(previewTop)previewTop.textContent=type==='text'?'✍️ Yazı · şimdi':(styleNames[style]+' · şimdi');if(previewCap)previewCap.textContent=txt;if(count)count.textContent=(caption?.value.length||0)+' / 160';if(cost)cost.textContent='-'+c.energy+' ⚡';if(share){share.disabled=false;share.textContent='Paylaş · -'+c.energy+' ⚡'}}
+ function feedCard(p,profile=false){
+   const name=p.is_self?(state.name||'Oyuncu'):(p.actor_name||p.nickname||'Oyuncu'),av=p.is_self?(state.avatar||'🎬'):(p.avatar||'🎬');
+   const handleText=p.is_self?handle():('@'+(p.nickname||'oyuncu'));
+   const cs=commentsFor(p);
+   return '<article class="social114-card '+(p.viral?'social114-viral':'')+'">'
+    +'<div class="social114-card-head"><div class="social114-card-av">'+esc(av)+'</div><div><b>'+esc(name)+'</b><small>'+esc(handleText)+' · '+esc(p.dayLabel||('Gün '+p.day))+'</small></div>'+(p.viral?'<span class="social114-badge">🔥 VİRAL</span>':'')+'</div>'
+    +(p.type==='photo'?'<div class="social114-photo"><span>'+esc(styleNames[p.style]||'📸 Fotoğraf')+'</span></div>':'')
+    +'<div class="social114-caption">'+esc(p.caption)+'</div>'
+    +'<div class="social114-eng"><span>♥ '+fmt(p.likes)+'</span><span>💬 '+fmt(p.comments)+'</span><span>↗ '+(Number(p.followers)>=0?'+':'')+fmt(p.followers)+' takipçi</span></div>'
+    +'<div class="rs115-social-comments">'+cs.map(c=>'<div class="rs115-comment"><span>💬</span><div><b>'+esc(c.name)+'</b> '+esc(c.text)+'</div></div>').join('')+'</div>'
+    +'</article>';
+ }
+ async function loadRemoteFeed(silent=false){
+   if(!onlineToken){remoteFeed=[];render();return}
+   try{const rows=await rpc('actor_social_feed',{p_token:onlineToken});remoteFeed=Array.isArray(rows)?rows:[];render()}catch(e){if(!silent)toast('Akış yenilenemedi')}
+ }
+ function render(){
+   const d=ensure(),name=state.name||'Oyuncu',av=state.avatar||'🎬',h=handle(),feedRows=allFeed(),own=ownFeed();
+   document.querySelector('#social114Handle').textContent=h;document.querySelector('#social114HeroAv').textContent=av;document.querySelector('#social114HeroName').textContent=name;
+   document.querySelector('#social114Followers').textContent=fmt(state.followers);document.querySelector('#social114Posts').textContent=own.length;document.querySelector('#social114Viral').textContent=own.filter(p=>p.viral).length;
+   document.querySelector('#social114ProfileAv').textContent=av;document.querySelector('#social114ProfileName').textContent=name;document.querySelector('#social114ProfileHandle').textContent=h;
+   document.querySelector('#social114ProfilePosts').textContent=own.length;document.querySelector('#social114ProfileLikes').textContent=fmt(own.reduce((a,p)=>a+Number(p.likes||0),0));document.querySelector('#social114ProfileComments').textContent=fmt(own.reduce((a,p)=>a+Number(p.comments||0),0));document.querySelector('#social114ProfileGrowth').textContent='+'+fmt(own.reduce((a,p)=>a+Math.max(0,Number(p.followers||0)),0));
+   const feed=document.querySelector('#social114Feed');if(feed)feed.innerHTML=feedRows.length?feedRows.slice(0,18).map(p=>feedCard(p)).join(''):'<div class="social114-empty"><div style="font-size:30px;margin-bottom:8px">📱</div><b>Akış henüz boş.</b><br><span>Sen veya arkadaşların paylaşınca burada görünecek.</span></div>';
+   const pf=document.querySelector('#social114ProfileFeed');if(pf)pf.innerHTML=own.length?own.map(p=>feedCard(p,true)).join(''):'<div class="social114-empty"><b>Henüz gönderin yok.</b></div>';
+   const tip=document.querySelector('#social114ProfileTip');if(tip)tip.innerHTML=own.some(p=>p.viral)?'🔥 <b>Viral gönderilerin var.</b> Sosyal medya kariyerin büyüyor.':'Profilinde yalnızca kendi gönderilerin görünür; Akışta ise sen ve arkadaşların birlikte görünür.';
+   syncComposer();
+ }
+ function open(){ensure();app?.classList.add('show');app?.setAttribute('aria-hidden','false');setTab('feed');render();loadRemoteFeed(true)}
  function shut(){app?.classList.remove('show');app?.setAttribute('aria-hidden','true')}
  function roll(){if(!caption)return;let next=captions[Math.floor(Math.random()*captions.length)];if(next===caption.value&&captions.length>1)next=captions[(captions.indexOf(next)+1)%captions.length];caption.value=next;syncComposer();caption.animate?.([{transform:'scale(.985)',opacity:.7},{transform:'scale(1)',opacity:1}],{duration:180})}
- function tagAdd(tag){if(!caption)return;let v=caption.value.trim();if(v.includes(tag))return;caption.value=(v?`${v} `:'')+tag;syncComposer()}
+ function tagAdd(tag){if(!caption)return;let v=caption.value.trim();if(v.includes(tag))return;caption.value=(v?(v+' '):'')+tag;syncComposer()}
  function flash(msg){const t=document.querySelector('#social114Toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
- function publish(){const c=cfg();if(state.energy<c.energy){toast('Bu paylaşım için enerjin yetmiyor');return}let cap=(caption?.value||'').trim();if(!cap)cap=captions[Math.floor(Math.random()*captions.length)];const mult=type==='photo'?(styleMult[style]||1):1;let followers=Math.round((c.min+Math.floor(Math.random()*(c.max-c.min+1)))*mult);const viralChance=type==='photo'?(style==='gala'?.16:.12):.075;const viral=Math.random()<viralChance;if(viral)followers=Math.round(followers*(2.2+Math.random()*1.5));const likes=Math.max(18,Math.round((state.followers*.018+followers*.35)*(0.75+Math.random()*.8)*(viral?2.1:1)));const comments=Math.max(2,Math.round(likes*(.035+Math.random()*.05)));let fame=0;if(Math.random()<c.fameChance){fame=1+Math.floor(Math.random()*c.fameMax)+(viral?1:0);state.fame+=fame}state.energy-=c.energy;state.followers+=followers;state.day++;try{bumpDaily('social')}catch(_){}const d=ensure();d.posts.push({id:Date.now(),type,style,caption:cap,likes,comments,followers,viral,day:state.day});if(d.posts.length>40)d.posts=d.posts.slice(-40);d.likes+=likes;d.comments+=comments;d.growth+=followers;if(viral)d.viral++;try{addHistory(`📱 ${type==='photo'?(styleNames[style]||'Fotoğraf'):'Yazı'} paylaştın: “${esc(cap)}” +${followers} takipçi${viral?' · 🔥 VİRAL':''}${fame?` · +${fame} şöhret`:''}.`,'good');maybeScandal('social')}catch(_){}save();update();caption.value='';flash(viral?`🔥 VİRAL! +${followers} takipçi`:`+${followers} takipçi`);setTab('feed')}
- document.querySelectorAll('[data-s114-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.s114Tab));document.querySelectorAll('[data-s114-type]').forEach(b=>b.onclick=()=>setType(b.dataset.s114Type));document.querySelectorAll('[data-s114-style]').forEach(b=>b.onclick=()=>setStyle(b.dataset.s114Style));document.querySelectorAll('[data-s114-tag]').forEach(b=>b.onclick=()=>tagAdd(b.dataset.s114Tag));if(caption)caption.addEventListener('input',syncComposer);if(dice)dice.onclick=roll;if(share)share.onclick=publish;if(close)close.onclick=shut;if(app)app.onclick=e=>{if(e.target===app)shut()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&app?.classList.contains('show'))shut()});
+ async function publish(){
+   const c=cfg();if(state.energy<c.energy){window.rs122NeedEnergy?.(c.energy,'Sosyal medya paylaşımı');return}
+   let cap=(caption?.value||'').trim();if(!cap)cap=captions[Math.floor(Math.random()*captions.length)];
+   const mult=type==='photo'?(styleMult[style]||1):1;let followers=Math.round((c.min+Math.floor(Math.random()*(c.max-c.min+1)))*mult);
+   const viralChance=type==='photo'?(style==='gala'?.16:.12):.075,viral=Math.random()<viralChance;if(viral)followers=Math.round(followers*(2.2+Math.random()*1.5));
+   const likes=Math.max(18,Math.round((state.followers*.018+followers*.35)*(0.75+Math.random()*.8)*(viral?2.1:1))),comments=Math.max(2,Math.round(likes*(.035+Math.random()*.05)));
+   let fame=0;if(Math.random()<c.fameChance){fame=1+Math.floor(Math.random()*c.fameMax)+(viral?1:0);state.fame+=fame}
+   state.energy-=c.energy;state.followers+=followers;state.day++;try{bumpDaily('social')}catch(_){}
+   const d=ensure(),post={id:Date.now(),type,style:type==='text'?'text':style,caption:cap,likes,comments,followers,viral,day:state.day};d.posts.push(post);if(d.posts.length>60)d.posts=d.posts.slice(-60);d.likes+=likes;d.comments+=comments;d.growth+=followers;if(viral)d.viral++;
+   try{addHistory('📱 '+(type==='photo'?(styleNames[style]||'Fotoğraf'):'Yazı')+' paylaştın: “'+esc(cap)+'” +'+followers+' takipçi'+(viral?' · 🔥 VİRAL':'')+(fame?' · +'+fame+' şöhret':'')+'.','good');maybeScandal('social')}catch(_){}
+   save();update();caption.value='';flash(viral?'🔥 VİRAL! +'+followers+' takipçi':'+'+followers+' takipçi');setTab('feed');
+   if(onlineToken){try{await rpc('actor_social_publish',{p_token:onlineToken,p_type:type,p_style:type==='text'?'text':style,p_caption:cap,p_likes:likes,p_comments:comments,p_followers:followers,p_viral:viral,p_day:state.day});await loadRemoteFeed(true)}catch(_){}}
+ }
+ document.querySelectorAll('[data-s114-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.s114Tab));document.querySelectorAll('[data-s114-type]').forEach(b=>b.onclick=()=>setType(b.dataset.s114Type));document.querySelectorAll('[data-s114-style]').forEach(b=>b.onclick=()=>setStyle(b.dataset.s114Style));document.querySelectorAll('[data-s114-tag]').forEach(b=>b.onclick=()=>tagAdd(b.dataset.s114Tag));
+ if(caption)caption.addEventListener('input',syncComposer);if(dice)dice.onclick=roll;if(share)share.onclick=publish;if(close)close.onclick=shut;if(app)app.onclick=e=>{if(e.target===app)shut()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&app?.classList.contains('show'))shut()});
+ const profilePage=document.querySelector('[data-s114-page="profile"]');if(profilePage&&!document.querySelector('#social114ProfileFeed'))profilePage.insertAdjacentHTML('beforeend','<div class="social114-section-title rs128-profile-title"><b>Gönderilerin</b><span>Sadece sen</span></div><div class="social114-feed" id="social114ProfileFeed"></div>');
  const old=document.querySelector('#socialSheet112');if(old)old.style.display='none';
- if(socialBtn){socialBtn.innerHTML='📱 Sosyal Medya<br><small>Akış · paylaş · profil</small>';socialBtn.onclick=open;socialBtn.disabled=state.energy<6}
- const prevUpdate=update;update=function(){prevUpdate();if(socialBtn){socialBtn.innerHTML='📱 Sosyal Medya<br><small>Akış · paylaş · profil</small>';socialBtn.onclick=open;socialBtn.disabled=state.energy<6}if(app?.classList.contains('show'))render()};
- const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.1.4 · SOCIAL';document.title='Rol Senin 1.1.4 — SOCIAL';
- const modal=document.querySelector('#updateModal');if(modal){const h=modal.querySelector('h2'),p=modal.querySelector('p'),list=modal.querySelector('.update-list'),enter=modal.querySelector('#updateClose'),x=modal.querySelector('.update-x');if(h)h.textContent='ROL SENİN 1.1.4 — SOCIAL';if(p)p.textContent='Sosyal medya artık küçük bir paylaşım penceresi değil; kendi akışı, profili ve etkileşim sistemi olan mini bir uygulama.';if(list)list.innerHTML=`<div class="update-item"><b>📱 Rol Social</b>Akış · Paylaş · Profil olmak üzere üç bölümlü yeni sosyal medya ekranı.</div><div class="update-item"><b>📸 Fotoğraf tarzları</b>Selfie, Set, Gala veya Kulisten seç. Tarzlar takipçi etkisini değiştirir.</div><div class="update-item"><b>✍️ Caption + 🎲</b>Kendin yaz veya 10 havalı otomatik caption arasından zarla seç. Hızlı hashtag'ler de eklendi.</div><div class="update-item"><b>♥ Etkileşim</b>Paylaşımlar akışta kalır; beğeni, yorum ve kazandırdığı takipçi görünür.</div><div class="update-item"><b>🔥 Viral sistemi</b>Bazı gönderiler viral olabilir ve normalden çok daha fazla takipçi kazandırır.</div><div class="update-item"><b>👤 Sosyal profil</b>Toplam gönderi, beğeni, yorum, sosyal büyüme ve viral sayısını takip et.</div>`;const done=()=>{localStorage.setItem('rolSeninSeenVersion',VERSION);modal.classList.remove('show')};if(enter){enter.textContent="1.1.4'e Gir";enter.onclick=done}if(x)x.onclick=done;modal.onclick=e=>{if(e.target===modal)done()};if(localStorage.getItem('rolSeninSeenVersion')!==VERSION)setTimeout(()=>modal.classList.add('show'),260)}
+ if(socialBtn){socialBtn.innerHTML='📱 Sosyal Medya<br><small>Akış · arkadaşlar · profil</small>';socialBtn.onclick=open;socialBtn.disabled=false}
+ const prevUpdate=update;update=function(){prevUpdate();if(socialBtn){socialBtn.innerHTML='📱 Sosyal Medya<br><small>Akış · arkadaşlar · profil</small>';socialBtn.onclick=open;socialBtn.disabled=false}if(app?.classList.contains('show'))render()};
  ensure();save();update();
 })();
 </script>
@@ -928,7 +989,7 @@ body:not(.ui-lounge) .rs115-shell,body.ui-modern .rs115-shell{background:#101116
  const VERSION='1.1.5';
  const KEY='rolSeninWorld115';
  const imageLabels={cool:'😎 Cool',sweet:'💗 Tatlı',rebel:'⚡ Asi',mystery:'🌙 Gizemli',scandal:'🔥 Skandallı'};
- const commentPools={fan:['ikon yine ikon.','bu aura yasal mı?','yeni projeyi bekliyoruz 😭','başrol enerjisi.','bunu duvar kağıdı yaptım.'],press:['Basın bu paylaşımı konuşuyor.','Yeni imaj değişimi dikkat çekti.','Sektörde etkisi merak konusu.'],hater:['abartıldığı kadar yok.','PR ekibi yine çalışmış.','tamam da oyunculuk?'],npc:['sette de böyle rahatsın umarım 😌','bunu gördüm ve sustum.','yarın sette konuşuyoruz.']};
+ const commentPools={fan:['ikon yine ikon.','bu aura yasal mı?','yeni projeyi bekliyoruz 😭','başrol enerjisi.','bunu duvar kağıdı yaptım.','çok iyi görünüyorsun ya','bu paylaşım günümü düzeltti','yeni bölüm ne zaman?','favorim sensin','caption ayrı iyi olmuş 😭','set fotoğrafları gelsin lütfen','bu enerjiye bayıldım','yine timeline kurtuldu','gala look aşırı iyi','bunu kaydettim.'],press:['Basın bu paylaşımı konuşuyor.','Yeni imaj değişimi dikkat çekti.','Sektörde etkisi merak konusu.','Yeni paylaşım kısa sürede gündem oldu.','Magazin hesapları detayları inceliyor.','Oyuncunun yeni dönem imajı dikkat çekiyor.','Markaların ilgisi artabilir.','Yeni proje söylentileri yeniden başladı.'],hater:['abartıldığı kadar yok.','PR ekibi yine çalışmış.','tamam da oyunculuk?','her paylaşım aynı enerji','bence biraz fazla zorlanmış','yorumlar yine aşırı abartıyor','ben ikna olmadım','gündemde kalma çabası gibi.'],npc:['sette de böyle rahatsın umarım 😌','bunu gördüm ve sustum.','yarın sette konuşuyoruz.','bu fotoğrafı kim çekti acaba 👀','bugün sette bunun lafı dönecek','kostümü geri getirmen gerekiyordu 😭','kamerada daha da iyi duruyordu','after party konusu açılmasın bence','seninle aynı projede olmak tehlikeli 😭','yönetmen bunu görmesin.']};
  const papEvents=[
   {title:'Gizemli biriyle görüntülendin',text:'Bir kafeden çıkarken yanında kimliği bilinmeyen biriyle fotoğrafın çekildi. Magazin hesapları ilişki iddiası yazıyor.',choices:[['Açıkla: sadece arkadaş','sweet',6,-2,2],['Hiç yorum yapma','mystery',9,0,4],['Şakaya vur','cool',7,-1,6]]},
   {title:'Gece kulübü çıkışı',text:'Sabaha karşı bir mekândan çıkarken görüntülendin. Fotoğraflar hızla yayılıyor.',choices:[['“Eğlendim, ne var?”','rebel',9,5,7],['Kısa bir açıklama yap','cool',4,-3,2],['Sessiz kal','mystery',7,2,4]]},
@@ -950,7 +1011,7 @@ body:not(.ui-lounge) .rs115-shell,body.ui-modern .rs115-shell{background:#101116
  function latestProject(){const s=base();try{if(Array.isArray(s.filmography)&&s.filmography.length){const f=s.filmography[s.filmography.length-1];return String(f.title||f.name||f.project||`Proje #${s.roles||1}`)}}catch(_){}return `Proje #${Math.max(1,Number(s?.roles)||1)}`}
  function logHistory(text,type='good'){try{if(typeof addHistory==='function')addHistory(text,type)}catch(_){}}
  function changeImage(key,delta){W.image[key]=clamp((W.image[key]||0)+delta);saveW()}
- function spend(cost,energy){const s=base();if(!s)return false;if((s.money||0)<cost){safeToast('Yeterli paran yok');return false}if((s.energy||0)<energy){safeToast('Enerjin yetmiyor');return false}s.money-=cost;s.energy-=energy;return true}
+ function spend(cost,energy){const s=base();if(!s)return false;if((s.money||0)<cost){safeToast('Yeterli paran yok');return false}if((s.energy||0)<energy){if(typeof rs122NeedEnergy==='function')rs122NeedEnergy(energy,'Bu işlem');else safeToast('Enerjin yetmiyor');return false}s.money-=cost;s.energy-=energy;return true}
  function prAction(kind){const s=base();if(!s)return;const cfg={interview:{cost:250,en:6,key:'cool',add:7,fame:2,text:'Basın röportajı verdin.'},stylist:{cost:450,en:5,key:'cool',add:9,fame:1,text:'Yeni bir stil danışmanıyla çalıştın.'},charity:{cost:650,en:7,key:'sweet',add:11,fame:3,text:'Bir yardım gecesine katıldın.'},mystery:{cost:180,en:4,key:'mystery',add:8,fame:1,text:'Basına az konuşup gizemli imajını güçlendirdin.'},party:{cost:300,en:6,key:'rebel',add:10,fame:2,text:'Gece etkinliğinde cesur bir görüntü verdin.'}}[kind];if(!cfg||!spend(cfg.cost,cfg.en))return;changeImage(cfg.key,cfg.add);if(kind==='party')changeImage('scandal',3);if(kind==='charity')changeImage('scandal',-3);s.fame=(s.fame||0)+cfg.fame;s.day=(s.day||1)+1;logHistory(`📣 ${cfg.text} İmajın ${imageLabels[cfg.key]} yönünde güçlendi.`);syncGame()}
  function prepAction(kind){const s=base();if(!s)return;const cfg={script:{en:7,cost:0,add:27,label:'Senaryo & ezber'},character:{en:8,cost:150,add:28,label:'Karakter çalışması'},physical:{en:10,cost:220,add:30,label:'Fiziksel hazırlık'},promo:{en:5,cost:120,add:26,label:'PR & tanıtım provası'}}[kind];if(!cfg||!spend(cfg.cost,cfg.en))return;W.prep[kind]=clamp(W.prep[kind]+cfg.add);s.acting=(s.acting||0)+(Math.random()<.28?1:0);logHistory(`🎭 ${cfg.label} yaptın. Sonraki rol hazırlığın %${prepScore()}.`);syncGame()}
  function genComments(post){const [img]=dominant();let pool=[...commentPools.fan];if(W.image.scandal>35||post.viral)pool.push(...commentPools.press);if(W.image.scandal>50)pool.push(...commentPools.hater);if(img==='rebel'||img==='mystery')pool.push(...commentPools.npc);const names=['@dizidelisi','@setgunlugu','@sinemakolik','@fanclub','@magazingozu','@oyuncusever','@geceekrani'];const arr=[];const count=3+Math.floor(Math.random()*3);for(let i=0;i<count;i++){arr.push({name:names[Math.floor(Math.random()*names.length)],text:pool[Math.floor(Math.random()*pool.length)]})}return arr}
@@ -1617,6 +1678,47 @@ body.rs119-refine .social114-profile-box{border-radius:19px}
  document.title='Rol Senin 1.2.1 — GUIDE';
 })();
 </script>
+
+<style id="rs121PlayStyle">
+#updateModal{display:none!important}
+.rs121-beta-badge{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:3px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:8px;font-weight:1000;letter-spacing:.6px;vertical-align:middle}
+.rs121-beta-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+@media(max-width:560px){.rs121-beta-badge{font-size:7px;padding:3px 5px;margin-left:4px}}
+</style>
+<script id="rs121PlayScript">
+(()=>{
+ document.documentElement.dataset.playConsole='closed-beta';
+ localStorage.setItem('rolSeninSeenVersion','1.2.2');
+ localStorage.setItem('rolSeninSeenVersion112','1.2.2');
+ localStorage.setItem('rolSeninSeenVersion113','1.2.2');
+ localStorage.setItem('rolSeninSeenVersion114','1.2.2');
+ const up=document.querySelector('#updateModal');if(up){up.classList.remove('show');up.setAttribute('aria-hidden','true')}
+ const brand=document.querySelector('.brand');
+ if(brand&&!document.querySelector('.rs121-beta-badge')){
+   const b=document.createElement('span');b.className='rs121-beta-badge';b.innerHTML='<i class="rs121-beta-dot"></i>KAPALI BETA';brand.querySelector('b,h1,h2')?.appendChild(b)||brand.appendChild(b);
+ }
+ const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.2.2 · CLOSED BETA';
+ document.title='Rol Senin 1.2.2 — Kapalı Beta';
+ setTimeout(()=>{const m=document.querySelector('#updateModal');if(m)m.classList.remove('show')},350);
+})();
+</script>
+
+<script id="rs121PlayPrivacyScript">
+(()=>{
+ const privacyUrl='https://rol-senin-gizlilik-politikasi.ametrix.chatgpt.site/privacy/';
+ function addPlayLinks(){
+   if(document.getElementById('rolSeninPrivacyLinks'))return;
+   const host=document.querySelector('#settingsModal .settings-card, #settingsModal .modal-card, #settingsModal');
+   if(!host)return;
+   const box=document.createElement('div');box.id='rolSeninPrivacyLinks';box.style.cssText='display:flex;flex-wrap:wrap;gap:12px;padding:12px 2px 2px;font:700 11px system-ui,sans-serif';
+   const a=document.createElement('a');a.href=privacyUrl;a.textContent='Gizlilik Politikası';a.target='_blank';a.rel='noopener';a.style.cssText='color:var(--accent);text-decoration:underline';
+   const d=document.createElement('a');d.href=privacyUrl+'#hesap-silme';d.textContent='Hesap silme talebi';d.target='_blank';d.rel='noopener';d.style.cssText=a.style.cssText;
+   box.append(a,d);host.appendChild(box);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addPlayLinks,{once:true});else addPlayLinks();
+ document.querySelector('#settingsBtn')?.addEventListener('click',()=>setTimeout(addPlayLinks,50));
+})();
+</script>
 <style id="rs122Style">
 :root{--rs122-safe:max(6px,env(safe-area-inset-top))}
 body{padding-top:0}
@@ -1658,11 +1760,11 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
  const VERSION='1.2.2';
  const vp=document.querySelector('meta[name="viewport"]');if(vp&&!vp.content.includes('viewport-fit'))vp.content+=', viewport-fit=cover';
  const profile=document.querySelector('.profile'),row=profile?.querySelector('.profile-row'),brand=document.querySelector('.brand');
- if(profile&&row&&brand&&!document.querySelector('.rs122-wordmark')){const w=document.createElement('div');w.className='rs122-wordmark';w.textContent='ROL SENİN';brand.innerHTML='';brand.append(w,row);profile.classList.add('rs122-profile-moved')}
+ if(profile&&row&&brand&&!document.querySelector('.rs122-wordmark')){const w=document.createElement('div');w.className='rs122-wordmark';w.textContent='ROL SENİN';brand.innerHTML='';brand.append(w,row);profile.classList.add('rs122-profile-moved');if(document.documentElement.dataset.playConsole==='closed-beta'){const b=document.createElement('span');b.className='rs121-beta-badge';b.innerHTML='<i class="rs121-beta-dot"></i>KAPALI BETA';w.appendChild(b)}}
  const headshot=document.querySelector('#headshotBtn');if(headshot){headshot.disabled=true;headshot.setAttribute('aria-hidden','true')}
  const classic=document.querySelector('#classicUiBtn');if(classic)classic.remove();document.querySelectorAll('.classic-note').forEach(x=>x.remove());
  const settings=document.querySelector('#settingsModal');if(settings){settings.querySelectorAll('.settings-section').forEach(sec=>{const h=sec.querySelector('h3');if(h?.textContent.includes('Görünüm')){const p=sec.querySelector('p');if(p)p.textContent='Kapalı beta görünümü artık tek ve güncel tasarım üzerinden devam ediyor.'}})}
- agencies.forEach(a=>{if(a.id!=='none'&&!a.rs122){a.cost*=100;a.rs122=true}});managers.forEach(m=>{if(m.id!=='none'&&!m.rs122){m.fee*=100;m.rs122=true}});
+ agencies.forEach(a=>{a.rs122=true});managers.forEach(m=>{m.rs122=true});
  function setPage(p){document.body.dataset.rs122Page=p||'home'}setPage(document.querySelector('.tab.active')?.dataset.tab||'home');
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>setPage(b.dataset.tab),0)));
  try{const oldGo=goPage103;goPage103=function(p){oldGo(p);setPage(p)}}catch(_){}
@@ -1671,7 +1773,7 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
  function closeEnergy122(){energyModal.classList.remove('show');energyModal.setAttribute('aria-hidden','true')}
  document.querySelector('#rs122EnergyFill').onclick=()=>{closeEnergy122();if(typeof openEnergy111==='function')openEnergy111();else document.querySelector('#restBtn')?.click()};document.querySelector('#rs122EnergyCancel').onclick=closeEnergy122;energyModal.onclick=e=>{if(e.target===energyModal)closeEnergy122()};window.rs122NeedEnergy=needEnergy;
  try{can=function(job){return state.skill>=job.skill&&state.fame>=job.fame}}catch(_){}
- try{const oldSync=syncButtons;syncButtons=function(){oldSync();const t=document.querySelector('#trainBtn'),s=document.querySelector('#socialBtn');if(t)t.disabled=state.money<500;if(s)s.disabled=false;if(headshot)headshot.disabled=true}}catch(_){}
+ try{const oldSync=syncButtons;syncButtons=function(){oldSync();const t=document.querySelector('#trainBtn'),s=document.querySelector('#socialBtn');if(t)t.disabled=state.money<5000;if(s)s.disabled=false;if(headshot)headshot.disabled=true}}catch(_){}
  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;if(b.id==='trainBtn'&&state.energy<20){e.preventDefault();e.stopImmediatePropagation();needEnergy(20,'Oyunculuk dersi')}if(b.id==='socialBtn'&&state.energy<10){e.preventDefault();e.stopImmediatePropagation();needEnergy(10,'Sosyal medya paylaşımı')}},true);
  const baseAudition=window.audition;window.audition=function(id){const j=jobs.find(x=>x.id===id);if(!j)return;if(state.skill<j.skill||state.fame<j.fame)return toast('Önce rol şartlarını tamamla');if(state.energy<j.energy)return needEnergy(j.energy,'Bu seçme');return baseAudition(id)};
  const mini=document.querySelector('#rs122Mini'),game=document.querySelector('#rs122Game'),miniTitle=document.querySelector('#rs122MiniTitle'),miniScore=document.querySelector('#rs122MiniScore'),miniNote=document.querySelector('#rs122MiniNote');
@@ -1706,7 +1808,7 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
      let next=Math.floor(Math.random()*holes.length);
      if(next===active)next=(next+1)%holes.length;
      active=next;holes[active].classList.add('up');
-     const speed=Math.max(390,650-round*18);
+     const speed=Math.max(500,760-round*16);
      timer=setTimeout(()=>{holes[active]?.classList.remove('up');active=-1;spawn()},speed);
    }
    setTimeout(spawn,180);
@@ -1762,10 +1864,10 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
    let tries=0,total=0,raf=0,start=performance.now();
    game.innerHTML='<div class="rs127-timing"><div class="rs127-timing-label">KAMERA HAZIR</div><div class="rs127-timing-bar"><i class="rs127-timing-zone"></i><b class="rs127-timing-dot"></b></div><button class="rs127-action">ŞİMDİ!</button></div>';
    const dot=game.querySelector('.rs127-timing-dot'),btn=game.querySelector('.rs127-action');
-   function frame(t){const p=((t-start)%1000)/1000;const x=p<.5?p*2:(1-p)*2;dot.style.left='calc('+(x*100)+'% - 14px)';dot.dataset.x=x;raf=requestAnimationFrame(frame)}
+   function frame(t){const p=((t-start)%1250)/1250;const x=p<.5?p*2:(1-p)*2;dot.style.left='calc('+(x*100)+'% - 14px)';dot.dataset.x=x;raf=requestAnimationFrame(frame)}
    raf=requestAnimationFrame(frame);
    btn.onclick=()=>{
-     const x=Number(dot.dataset.x||0),dist=Math.abs(x-.5),score=Math.max(0,100-Math.round(dist*280));
+     const x=Number(dot.dataset.x||0),dist=Math.abs(x-.5),score=Math.max(0,100-Math.round(dist*220));
      total+=score;tries++;miniScore.textContent=tries+' / 4 · '+score+' puan';
      btn.classList.add(score>=75?'good':'bad');setTimeout(()=>btn.classList.remove('good','bad'),120);
      start=performance.now();
@@ -1774,41 +1876,41 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
  }
  function spotlight(perf){
    miniTitle.textContent='💡 Spot Işığı';
-   miniScore.textContent='0 / 10';
-   miniNote.textContent='Spot belirir belirmez yakala. Her tur biraz hızlanır.';
+   miniScore.textContent='0 / 8';
+   miniNote.textContent='Spot belirir belirmez yakala. 8 tur; biraz daha rahat tempo.';
    let hit=0,round=0,timer=null,alive=false;
    game.innerHTML='<div class="rs127-spot-stage"><div class="rs127-stage-floor"></div><div class="rs127-spot-label">STAGE</div></div>';
    const stage=game.firstElementChild;
    function next(){
      stage.querySelector('.rs127-spot')?.remove();alive=false;
-     if(round>=10)return finishMini(perf,Math.round(hit/10*100));
+     if(round>=8)return finishMini(perf,Math.round(hit/8*100));
      round++;
      const b=document.createElement('button');b.className='rs127-spot';b.textContent='✨';
      b.style.left=(10+Math.random()*80)+'%';b.style.top=(12+Math.random()*64)+'%';alive=true;
-     b.onpointerdown=()=>{if(!alive)return;alive=false;hit++;miniScore.textContent=hit+' / 10';clearTimeout(timer);b.classList.add('caught');setTimeout(next,70)};
-     stage.appendChild(b);timer=setTimeout(next,Math.max(370,610-round*18));
+     b.onpointerdown=()=>{if(!alive)return;alive=false;hit++;miniScore.textContent=hit+' / 8';clearTimeout(timer);b.classList.add('caught');setTimeout(next,70)};
+     stage.appendChild(b);timer=setTimeout(next,Math.max(480,760-round*16));
    }
    setTimeout(next,180);
  }
  function sequence(perf){
    miniTitle.textContent='🎬 Yönetmen Komutları';
    miniScore.textContent='İzle';
-   miniNote.textContent='6 komutu hızlıca izle; sonra aynı sırayla bas.';
-   const icons=['⬅️','⬆️','➡️','⬇️'];const seq=Array.from({length:6},()=>Math.floor(Math.random()*4));let idx=0,wrong=0;
+   miniNote.textContent='5 komutu izle; sonra aynı sırayla bas.';
+   const icons=['⬅️','⬆️','➡️','⬇️'];const seq=Array.from({length:5},()=>Math.floor(Math.random()*4));let idx=0,wrong=0;
    game.innerHTML='<div class="rs127-seq-display">Hazır</div><div class="rs127-seq-buttons">'+icons.map((x,i)=>'<button data-i="'+i+'">'+x+'</button>').join('')+'</div>';
    const display=game.querySelector('.rs127-seq-display'),buttons=[...game.querySelectorAll('.rs127-seq-buttons button')];
    buttons.forEach(b=>b.disabled=true);
    let p=0;
    const show=()=>{
-     if(p>=seq.length){display.textContent='Şimdi sen!';buttons.forEach(b=>b.disabled=false);miniScore.textContent='0 / 6';return}
+     if(p>=seq.length){display.textContent='Şimdi sen!';buttons.forEach(b=>b.disabled=false);miniScore.textContent='0 / 5';return}
      display.textContent=icons[seq[p]];display.classList.add('flash');
-     setTimeout(()=>{display.classList.remove('flash');display.textContent='•';p++;setTimeout(show,110)},330);
+     setTimeout(()=>{display.classList.remove('flash');display.textContent='•';p++;setTimeout(show,140)},430);
    };
    setTimeout(show,240);
    buttons.forEach(b=>b.onclick=()=>{
      const v=Number(b.dataset.i);
      if(v===seq[idx]){
-       idx++;miniScore.textContent=idx+' / 6';b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),90);
+       idx++;miniScore.textContent=idx+' / 5';b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),90);
        if(idx===seq.length)setTimeout(()=>finishMini(perf,Math.max(25,100-wrong*15)),120);
      }else{
        wrong++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),110);
@@ -1817,24 +1919,24 @@ body[data-rs122-page]:not([data-rs122-page="home"]) .hero{grid-template-columns:
  }
  function reaction(perf){
    miniTitle.textContent='🎭 Duygu Yakala';
-   miniScore.textContent='0 / 10';
-   miniNote.textContent='Duyguyu görür görmez aynısını seç. Artık çok daha hızlı.';
-   const moods=[['😢','Hüzün'],['😡','Öfke'],['😄','Neşe'],['😨','Korku'],['😐','Soğuk'],['🥹','Duygusal']];
+   miniScore.textContent='0 / 8';
+   miniNote.textContent='Duyguyu görür görmez aynısını seç. Hızlı ama daha rahat bir tempo.';
+   const moods=[['😢','Hüzün'],['😡','Öfke'],['😄','Neşe'],['😨','Korku'],['😐','Soğuk']];
    let round=0,hit=0,target=0,timer=null,answered=false;
    game.innerHTML='<div class="rs127-mood-cue">Hazır</div><div class="rs127-mood-buttons">'+moods.map((m,i)=>'<button data-i="'+i+'"><span>'+m[0]+'</span><small>'+m[1]+'</small></button>').join('')+'</div>';
    const cue=game.querySelector('.rs127-mood-cue'),buttons=[...game.querySelectorAll('.rs127-mood-buttons button')];
    function next(){
      clearTimeout(timer);
-     if(round>=10)return finishMini(perf,Math.round(hit/10*100));
+     if(round>=8)return finishMini(perf,Math.round(hit/8*100));
      round++;answered=false;target=Math.floor(Math.random()*moods.length);
      cue.textContent=moods[target][0]+' '+moods[target][1];
      cue.classList.remove('pulse');requestAnimationFrame(()=>cue.classList.add('pulse'));
-     timer=setTimeout(()=>{if(answered)return;answered=true;cue.classList.add('miss');setTimeout(()=>{cue.classList.remove('miss');next()},90)},560);
+     timer=setTimeout(()=>{if(answered)return;answered=true;cue.classList.add('miss');setTimeout(()=>{cue.classList.remove('miss');next()},90)},780);
    }
    buttons.forEach(b=>b.onpointerdown=()=>{
      if(answered)return;answered=true;clearTimeout(timer);
      const ok=Number(b.dataset.i)===target;
-     if(ok){hit++;miniScore.textContent=hit+' / 10';b.classList.add('ok')}else b.classList.add('bad');
+     if(ok){hit++;miniScore.textContent=hit+' / 8';b.classList.add('ok')}else b.classList.add('bad');
      setTimeout(()=>{b.classList.remove('ok','bad');next()},85);
    });
    setTimeout(next,180);
@@ -2296,7 +2398,7 @@ body.rs123-large .settings-section>p{font-size:13px!important}
 .rs127-timing{height:100%;display:grid;align-content:center;gap:18px;padding:12px}
 .rs127-timing-label{text-align:center;color:var(--muted);font-size:9px;letter-spacing:1.5px;font-weight:900}
 .rs127-timing-bar{height:36px;border-radius:999px;background:rgba(255,255,255,.07);position:relative;overflow:hidden;border:1px solid var(--line)}
-.rs127-timing-zone{position:absolute;left:42%;width:16%;height:100%;background:color-mix(in srgb,var(--good) 28%,transparent);border-left:2px solid var(--good);border-right:2px solid var(--good)}
+.rs127-timing-zone{position:absolute;left:38%;width:24%;height:100%;background:color-mix(in srgb,var(--good) 28%,transparent);border-left:2px solid var(--good);border-right:2px solid var(--good)}
 .rs127-timing-dot{position:absolute;top:4px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 5px 16px rgba(0,0,0,.32)}
 .rs127-action{border:0;border-radius:16px;padding:14px 22px;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:1000;color:#111}.rs127-action.good{outline:3px solid var(--good)}.rs127-action.bad{outline:3px solid var(--bad)}
 
@@ -2327,6 +2429,10 @@ body.rs123-large .settings-section>p{font-size:13px!important}
  document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.2.7 — Kapalı Beta':'Rol Senin 1.2.7';
 })();
 </script>
+
+
+
+
 
 <style id="rs128Style">
 /* 1.2.8 — compact non-home status area only */
@@ -2581,7 +2687,7 @@ body input,body select,body textarea{
    const a=document.querySelector('#allJobs'),h=document.querySelector('#homeJobs'),b=document.querySelector('#homeBadge');
    if(a)a.innerHTML='<div class="rs129-audition-note">Kariyer seviyene göre yalnızca ilgili seçmeler gösteriliyor. Eski, artık gereksiz düşük seviye seçmeler otomatik olarak arşivlenir.</div>'+all.map(jobCard).join('');
    if(h)h.innerHTML=recommended.map(jobCard).join('');
-   if(b)b.textContent=recommended.length+' uygun seçme';
+   if(b)b.textContent=unlocked.length+' uygun seçme';
  };
 
  function syncProgress129(){
@@ -2913,31 +3019,31 @@ body input,body select,body textarea{
 (()=>{
  const VERSION='1.3.0';
  const candidates=[
-   {id:'james',gender:'male',emoji:'🧑🏻',name:'James Walker',job:'Oyuncu',premium:false,needLevel:3},
-   {id:'logan',gender:'male',emoji:'🧑🏼',name:'Logan Reed',job:'Yönetmen',premium:false,needLevel:3},
-   {id:'ayaz',gender:'male',emoji:'👑',name:'Ayaz',job:'Mühendis · Şarkıcı · Yapımcı · Senarist · Oyuncu',premium:true,noChildren:true,needLevel:10},
-   {id:'tori',gender:'female',emoji:'👩🏻',name:'Tori Bennett',job:'Şarkıcı',premium:false,needLevel:3},
-   {id:'elizabeth',gender:'female',emoji:'👩🏼',name:'Elizabeth Carter',job:'Model',premium:false,needLevel:3},
-   {id:'taybrina',gender:'female',emoji:'💎',name:'Taybrina',job:'Oyuncu · Influencer',premium:true,needLevel:10}
+   {id:'james',gender:'male',emoji:'🧑🏻',name:'James Walker',job:'Oyuncu',premium:false},
+   {id:'logan',gender:'male',emoji:'🧑🏼',name:'Logan Reed',job:'Yönetmen',premium:false},
+   {id:'ayaz',gender:'male',emoji:'👑',name:'Ayaz',job:'Mühendis · Şarkıcı · Yapımcı · Senarist · Oyuncu',premium:true,noChildren:true},
+   {id:'tori',gender:'female',emoji:'👩🏻',name:'Tori Bennett',job:'Şarkıcı',premium:false},
+   {id:'elizabeth',gender:'female',emoji:'👩🏼',name:'Elizabeth Carter',job:'Model',premium:false},
+   {id:'taybrina',gender:'female',emoji:'💎',name:'Taybrina',job:'Oyuncu · Influencer',premium:true}
  ];
  const houses=[
    {id:'none',emoji:'🏠',name:'Mevcut Yaşam',cost:0,monthly:0,energy:1,desc:'Ek bonus yok.'},
-   {id:'studio',emoji:'🏙️',name:'Şehir Stüdyo Dairesi',cost:25000000,monthly:250000,energy:1.10,needLevel:4,desc:'Enerji kazanımı +%10'},
-   {id:'loft',emoji:'🌆',name:'Oyuncu Loftu',cost:70000000,monthly:700000,energy:1.20,needLevel:6,desc:'Enerji kazanımı +%20'},
-   {id:'penthouse',emoji:'🌃',name:'Lüks Penthouse',cost:180000000,monthly:1800000,energy:1.35,needLevel:9,desc:'Enerji kazanımı +%35'},
-   {id:'villa',emoji:'🏡',name:'Celebrity Villa',cost:500000000,monthly:5000000,energy:1.50,needLevel:12,desc:'Enerji kazanımı +%50'}
+   {id:'studio',emoji:'🏙️',name:'Şehir Stüdyo Dairesi',cost:15000000,monthly:210000,energy:1.10,desc:'Enerji kazanımı +%10'},
+   {id:'loft',emoji:'🌆',name:'Oyuncu Loftu',cost:36000000,monthly:510000,energy:1.20,desc:'Enerji kazanımı +%20'},
+   {id:'penthouse',emoji:'🌃',name:'Lüks Penthouse',cost:90000000,monthly:1080000,energy:1.35,desc:'Enerji kazanımı +%35'},
+   {id:'villa',emoji:'🏡',name:'Celebrity Villa',cost:210000000,monthly:2100000,energy:1.50,desc:'Enerji kazanımı +%50'}
  ];
  const cars=[
    {id:'none',emoji:'🚌',name:'Toplu Taşıma',cost:0,monthly:0,chance:0,desc:'Seçme bonusu yok.'},
-   {id:'city',emoji:'🚗',name:'City Compact',cost:15000000,monthly:180000,chance:1,needLevel:3,desc:'Seçme şansı +%1'},
-   {id:'coupe',emoji:'🚘',name:'Executive Coupe',cost:50000000,monthly:550000,chance:3,needLevel:5,desc:'Seçme şansı +%3'},
-   {id:'sport',emoji:'🏎️',name:'Sport GT',cost:150000000,monthly:1600000,chance:5,needLevel:8,desc:'Seçme şansı +%5'},
-   {id:'luxury',emoji:'🚙',name:'Celebrity Luxury',cost:400000000,monthly:4500000,chance:8,needLevel:11,desc:'Seçme şansı +%8'}
+   {id:'city',emoji:'🚗',name:'City Compact',cost:7200000,monthly:120000,chance:1,desc:'Seçme şansı +%1'},
+   {id:'coupe',emoji:'🚘',name:'Executive Coupe',cost:27000000,monthly:330000,chance:3,desc:'Seçme şansı +%3'},
+   {id:'sport',emoji:'🏎️',name:'Sport GT',cost:150000000,monthly:1800000,chance:5,desc:'Seçme şansı +%5'},
+   {id:'luxury',emoji:'🚙',name:'Celebrity Luxury',cost:150000000,monthly:1800000,chance:8,desc:'Seçme şansı +%8'}
  ];
- const baseMonthly=250000;
- const normalSpouseMonthly=600000;
- const premiumSpouseMonthly=2400000;
- const childMonthly=850000;
+ const baseMonthly=150000;
+ const normalSpouseMonthly=6000000;
+ const premiumSpouseMonthly=24000000;
+ const childMonthly=8500000;
 
  function ensure130(){
    if(!state.gender)state.gender='';
@@ -3002,18 +3108,18 @@ body input,body select,body textarea{
    }
  }
 
- function cost(base){return Math.round(base*10*premiumMult())}
+ function cost(base){return Math.round(base*100*premiumMult())}
  function spend(amount){
    if(Number(state.money)<amount){toast('Yeterli paran yok · '+fmt(amount)+' gerekli');return false}
    state.money-=amount;return true;
  }
  function relationshipCandidatesHtml(){
-   return availableCandidates().map(n=>'<div class="rs130-person"><span class="rs130-person-avatar">'+n.emoji+'</span><div><b>'+esc(n.name)+(n.premium?'<span class="rs130-premium">PREMIUM</span>':'')+'</b><small>'+esc(n.job)+(n.premium?' · özel ilişki maliyetleri ×4':'')+'</small></div><button onclick="meetNpc130(\''+n.id+'\')">Tanış</button></div>').join('');
+   return availableCandidates().map(n=>'<div class="rs130-person"><span class="rs130-person-avatar">'+n.emoji+'</span><div><b>'+esc(n.name)+(n.premium?'<span class="rs130-premium">PREMIUM</span>':'')+'</b><small>'+esc(n.job)+(n.premium?' · özel ilişki maliyetleri ×4':'')+'</small></div><button onclick="meetNpc130(\''+n.id+'\')">Tanış · '+fmt(n.premium?10000000:2500000)+'</button></div>').join('');
  }
 
  window.meetNpc130=function(id){
    const n=candidates.find(x=>x.id===id);if(!n||state.npcPartner)return;
-   const fee=n.premium?1000000:250000;
+   const fee=n.premium?10000000:2500000;
    if(state.energy<10){toast('10 enerji gerekli');return}
    if(!spend(fee))return;
    state.energy-=10;state.day++;state.npcPartner=id;state.npcRelationship='met';state.npcBond=12;
@@ -3070,7 +3176,7 @@ body input,body select,body textarea{
    if(n.noChildren)return toast('Ayaz ile çocuk sahibi olunamıyor');
    if(state.childDueDay)return toast('Zaten çocuk bekliyorsunuz');
    const count=Number(state.children)||0;if(count>=2)return toast('En fazla 2 çocuk');
-   const fee=count===0?18000000:32000000;if(!spend(fee))return;
+   const fee=count===0?180000000:320000000;if(!spend(fee))return;
    state.childDueDay=Number(state.day)+270;
    addHistory('👶 Çocuk planı başladı. Tahmini süre 9 ay · '+fmt(fee)+'.','good');
    update();
@@ -3101,7 +3207,7 @@ body input,body select,body textarea{
    box.innerHTML=
     '<div class="rs130-relation-state"><h5>'+p.emoji+' '+esc(p.name)+(p.premium?'<span class="rs130-premium">PREMIUM</span>':'')+'</h5><p>'+statusLabel()+' · Yakınlık '+Math.round(state.npcBond)+'/100'+mult+'</p><div class="rs130-bond"><i style="width:'+Math.max(0,Math.min(100,state.npcBond))+'%"></i></div></div>'+
     '<div class="rs130-action-grid"><button onclick="relationshipDate130()">☕ Buluş · '+fmt(cost(25000))+' · 10⚡</button>'+next+
-    (state.npcRelationship==='married'&&!p.noChildren&&!(state.childDueDay)&&Number(state.children)<2?'<button onclick="planChild130()">👶 Çocuk Planla · '+fmt(Number(state.children)===0?18000000:32000000)+'</button>':'')+
+    (state.npcRelationship==='married'&&!p.noChildren&&!(state.childDueDay)&&Number(state.children)<2?'<button onclick="planChild130()">👶 Çocuk Planla · '+fmt(Number(state.children)===0?180000000:320000000)+'</button>':'')+
     '<button class="wide" onclick="breakRelation130()">'+(state.npcRelationship==='married'?'💔 Boşan · '+fmt(cost(750000)):'💔 İlişkiyi Bitir')+'</button></div>'+childInfo;
  };
 
@@ -3122,14 +3228,14 @@ body input,body select,body textarea{
     '<div class="card rs130-expense"><div class="rs130-expense-head"><div><h4>📅 Aylık Giderler</h4><span class="rs130-month-pill">Sonraki ödeme: Gün '+state.monthlyNextDay+'</span></div><div class="rs130-expense-total">'+fmt(total)+'</div></div><div class="rs130-expense-list"><div><b>'+fmt(b.base)+'</b><small>Temel yaşam</small></div><div><b>'+fmt(b.house)+'</b><small>Ev</small></div><div><b>'+fmt(b.car)+'</b><small>Araba</small></div><div><b>'+fmt(b.spouse)+'</b><small>Eş</small></div><div><b>'+fmt(b.children)+'</b><small>Çocuk</small></div></div></div>';
  }
  window.buyHouse130=function(id){
-   const x=houses.find(v=>v.id===id);if(!x)return;if(level()<(x.needLevel||1))return toast('Bu ev Lv '+x.needLevel+' seviyesinde açılır');
+   const x=houses.find(v=>v.id===id);if(!x)return;
    if(state.ownedHouses.includes(id)){state.houseId=id;addHistory('🏠 '+x.name+' aktif evin oldu.','good');update();return}
    if(!spend(x.cost))return;
    state.ownedHouses.push(id);state.houseId=id;
    addHistory('🏠 '+x.name+' satın aldın. Enerji kazanımı artık +%'+Math.round((x.energy-1)*100)+'.','good');update();
  };
  window.buyCar130=function(id){
-   const x=cars.find(v=>v.id===id);if(!x)return;if(level()<(x.needLevel||1))return toast('Bu araba Lv '+x.needLevel+' seviyesinde açılır');
+   const x=cars.find(v=>v.id===id);if(!x)return;
    if(state.ownedCars.includes(id)){state.carId=id;addHistory('🚗 '+x.name+' aktif araban oldu.','good');update();return}
    if(!spend(x.cost))return;
    state.ownedCars.push(id);state.carId=id;
@@ -3164,8 +3270,153 @@ body input,body select,body textarea{
 })();
 </script>
 
+<script id="rs134Script">(()=>{const VERSION='1.3.8';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';})();</script>
 
-<script id="rs134Script">(()=>{const VERSION='1.3.4';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.4';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.4 — Kapalı Beta':'Rol Senin 1.3.4';})();</script>
+<style id="rs134Style">
+.rs134-lockable{position:relative!important;overflow:hidden!important}
+.rs134-lockable.rs134-locked>*:not(.rs134-lock-cover){filter:blur(1.4px);opacity:.20;pointer-events:none!important;user-select:none!important}
+.rs134-lock-cover{
+ position:absolute;inset:0;z-index:25;display:grid;place-items:center;padding:16px;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 93%,transparent),color-mix(in srgb,var(--panel2) 95%,transparent));
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ text-align:center
+}
+.rs134-lock-inner{max-width:260px}
+.rs134-lock-icon{font-size:28px;margin-bottom:6px}
+.rs134-lock-inner b{display:block;font-size:13px}
+.rs134-lock-inner span{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:4px}
+.rs134-lock-level{display:inline-flex!important;margin-top:8px!important;padding:5px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent)!important;font-weight:950}
+.rs134-next{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid var(--line);font-size:8px;color:var(--muted)}
+.rs134-next b{color:var(--accent);font-size:8px}
+.rs134-price-note{margin-top:7px;padding:7px 9px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));background:color-mix(in srgb,var(--accent) 5%,transparent);font-size:8px;color:var(--muted)}
+@media(max-width:620px){.rs134-lock-cover{padding:11px}.rs134-lock-icon{font-size:23px}.rs134-lock-inner b{font-size:11px}.rs134-lock-inner span{font-size:8px}}
+</style>
+<script id="rs134Script">
+(()=>{
+ const VERSION='1.3.8';
+
+ // Stable absolute prices. No cumulative multipliers on reload.
+ const agencyPrices={starter:60000000,pro:200000000,elite:650000000};
+ const managerPrices={mert:90000000,vera:300000000,nova:900000000};
+ agencies.forEach(a=>{if(agencyPrices[a.id]!=null)a.cost=agencyPrices[a.id]});
+ managers.forEach(m=>{if(managerPrices[m.id]!=null)m.fee=managerPrices[m.id]});
+
+ const unlocks=[
+   {level:2,label:'Ajanslar',icon:'🤝',selector:'#agencies'},
+   {level:3,label:'Sosyal Hayat & İlişkiler',icon:'❤️',selector:'#romancePanel'},
+   {level:4,label:'Menajerler',icon:'🧑‍💼',selector:'#managerList'},
+   {level:5,label:'Ödül Sezonu',icon:'🏆',selector:'#awardBtn'},
+   {level:6,label:'Oyunculuk Uzmanlıkları',icon:'🧠',selector:'#skillTree'},
+   {level:7,label:'Hayran Buluşmaları',icon:'🌟',selector:'#fanMeetBtn'},
+   {level:8,label:'Marka Anlaşmaları',icon:'🤝',selector:'#brandDeals'},
+   {level:9,label:'Evler',icon:'🏠',special:'house'},
+   {level:10,label:'Arabalar',icon:'🚗',special:'car'},
+   {level:11,label:'Basın Röportajları',icon:'🎤',selector:'#interviewBtn'},
+   {level:12,label:'Uluslararası Kariyer',icon:'🌍',selector:'#internationalPanel'},
+   {level:13,label:'Yapım Şirketi',icon:'🏢',selector:'#productionPanel'}
+ ];
+
+ function fameForLevel134(l){
+   if(l<=1)return 0;
+   return Math.round(50*Math.pow(2,l-2));
+ }
+ function targetFor134(def){
+   if(def.special==='house')return document.querySelectorAll('#rs130LifeRoot .rs130-life-card')[0]||null;
+   if(def.special==='car')return document.querySelectorAll('#rs130LifeRoot .rs130-life-card')[1]||null;
+   const el=document.querySelector(def.selector);
+   return el?.closest('.card')||el||null;
+ }
+ function lockCard134(card,def,locked){
+   if(!card)return;
+   card.classList.add('rs134-lockable');
+   let cover=card.querySelector(':scope > .rs134-lock-cover');
+   if(!locked){
+     card.classList.remove('rs134-locked');
+     cover?.remove();
+     return;
+   }
+   card.classList.add('rs134-locked');
+   if(!cover){
+     cover=document.createElement('div');
+     cover.className='rs134-lock-cover';
+     card.appendChild(cover);
+   }
+   const fame=fameForLevel134(def.level);
+   cover.innerHTML='<div class="rs134-lock-inner"><div class="rs134-lock-icon">🔒</div><b>'+def.icon+' '+def.label+'</b><span>Yeni oyuncular için bu sistem daha sonra açılır.</span><span class="rs134-lock-level">Lv '+def.level+' · '+fame.toLocaleString('tr-TR')+' şöhret</span></div>';
+ }
+ function renderUnlocks134(){
+   const l=level();
+   unlocks.forEach(def=>lockCard134(targetFor134(def),def,l<def.level));
+   let next=unlocks.find(x=>l<x.level);
+   let box=document.querySelector('#rs134NextUnlock');
+   const track=document.querySelector('.rs125-level-track');
+   if(track&&!box){
+     box=document.createElement('div');box.id='rs134NextUnlock';box.className='rs134-next';
+     track.insertAdjacentElement('afterend',box);
+   }
+   if(box){
+     box.innerHTML=next
+       ? '<span>Sonraki açılım: '+next.icon+' '+next.label+'</span><b>Lv '+next.level+'</b>'
+       : '<span>✨ Tüm kariyer sistemleri açık</span><b>MAX AÇILIM</b>';
+   }
+ }
+ function guard134(name,need,label){
+   const old=window[name];
+   if(typeof old!=='function'||old.rs134Guard)return;
+   const fn=function(){
+     if(level()<need){toast('🔒 '+label+' Lv '+need+' seviyesinde açılır');return}
+     return old.apply(this,arguments);
+   };
+   fn.rs134Guard=true;
+   window[name]=fn;
+ }
+ [
+  ['chooseAgency',2,'Ajanslar'],
+  ['meetNpc130',3,'İlişkiler'],['relationshipDate130',3,'İlişkiler'],['setRelationStage130',3,'İlişkiler'],['wedding130',3,'İlişkiler'],['breakRelation130',3,'İlişkiler'],['planChild130',3,'İlişkiler'],
+  ['chooseManager',4,'Menajerler'],
+  ['trainSpecial',6,'Oyunculuk uzmanlıkları'],
+  ['fanMeet',7,'Hayran buluşmaları'],
+  ['signBrand',8,'Marka anlaşmaları'],['shootBrand',8,'Marka anlaşmaları'],
+  ['buyHouse130',9,'Evler'],
+  ['buyCar130',10,'Arabalar'],
+  ['careerInterview',11,'Röportajlar'],
+  ['globalAudition',12,'Uluslararası kariyer'],['voiceAct',12,'Uluslararası kariyer'],
+  ['openCompany',13,'Yapım şirketi'],['produceOwn',13,'Yapım şirketi']
+ ].forEach(x=>guard134(...x));
+
+ const oldUpdate134=update;
+ update=function(){
+   const r=oldUpdate134.apply(this,arguments);
+   // Prices may be re-rendered, so keep exact absolute values.
+   agencies.forEach(a=>{if(agencyPrices[a.id]!=null)a.cost=agencyPrices[a.id]});
+   managers.forEach(m=>{if(managerPrices[m.id]!=null)m.fee=managerPrices[m.id]});
+   // Re-render affected price cards once after arrays are normalized.
+   try{renderCareer()}catch(_){}
+   try{renderManagers()}catch(_){}
+   renderUnlocks134();
+   return r;
+ };
+
+ // Add a subtle economy note to relationships.
+ const romance=document.querySelector('#romancePanel');
+ if(romance?.parentElement&&!romance.parentElement.querySelector('.rs134-price-note')){
+   const n=document.createElement('div');n.className='rs134-price-note';
+   n.textContent='💸 İlişki ekonomisi zorlaştırıldı: tanışma, buluşma, nişan, düğün, boşanma ve çocuk planı artık çok daha pahalı.';
+   romance.insertAdjacentElement('beforebegin',n);
+ }
+
+ // First render after all older patches have loaded.
+ agencies.forEach(a=>{if(agencyPrices[a.id]!=null)a.cost=agencyPrices[a.id]});
+ managers.forEach(m=>{if(managerPrices[m.id]!=null)m.fee=managerPrices[m.id]});
+ try{renderCareer()}catch(_){}
+ try{renderManagers()}catch(_){}
+ renderUnlocks134();
+
+ const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;
+ const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';
+ document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';
+})();
+</script>
 <style id="rs134Style">
 .core-gender134{margin:11px 0 13px;padding:11px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)}
 .core-gender134 p{margin-top:0}.core-gender134 small{color:var(--muted);font-size:8px}
@@ -3179,346 +3430,6 @@ body input,body select,body textarea{
 #settingsBtn.needs-gender134{position:relative}#settingsBtn.needs-gender134:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;right:3px;top:3px;background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 @media(max-width:700px){.core-gender-setting134{display:grid!important}.core-gender-setting134>div:last-child{min-width:0;width:100%}}
 </style>
-<script id="rs134Script">(()=>{const VERSION='1.3.4';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.4';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.4 — Kapalı Beta':'Rol Senin 1.3.4';})();</script>
-
-<style id="rs135Style">
-.rs135-lock{padding:14px;border-radius:15px;border:1px dashed color-mix(in srgb,var(--accent) 38%,var(--line));background:color-mix(in srgb,var(--accent) 5%,transparent);text-align:center}
-.rs135-lock b{display:block;font-size:11px}.rs135-lock small{display:block;margin-top:4px;font-size:9px;line-height:1.45;color:var(--muted)}
-.rs135-lvl{display:inline-flex;margin-left:5px;padding:2px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--accent);font-size:7px;font-weight:950}
-</style>
-<script id="rs135Script">
-(()=>{
- const VERSION='1.3.5';
- const agencyCfg={starter:{cost:50000000,lv:2},pro:{cost:180000000,lv:5},elite:{cost:500000000,lv:8}};
- const managerCfg={mert:{fee:75000000,lv:3},vera:{fee:250000000,lv:6},nova:{fee:700000000,lv:9}};
- const houseLv={studio:4,loft:6,penthouse:9,villa:12};
- const carLv={city:3,coupe:5,sport:8,luxury:11};
-
- agencies.forEach(a=>{const c=agencyCfg[a.id];if(c){a.cost=c.cost;a.needLevel=c.lv}});
- managers.forEach(m=>{const c=managerCfg[m.id];if(c){m.fee=c.fee;m.needLevel=c.lv}});
-
- function lockHtml(title,desc){return '<div class="rs135-lock"><b>🔒 '+title+'</b><small>'+desc+'</small></div>'}
- function levelTag(el,lv){
-   const small=el?.querySelector('small');
-   if(small&&!small.dataset.rs135){small.dataset.rs135='1';small.insertAdjacentHTML('beforeend',' <span class="rs135-lvl">Lv '+lv+'</span>')}
- }
-
- const oldCareer=renderCareer;
- renderCareer=function(){
-   const r=oldCareer.apply(this,arguments);
-   const cards=[...document.querySelectorAll('#agencies .agency-option')];
-   cards.forEach((card,i)=>{
-     const a=agencies[i];if(!a||a.id==='none')return;
-     const lv=a.needLevel||1,btn=card.querySelector('button');
-     levelTag(card,lv);
-     if(btn&&level()<lv){btn.disabled=true;btn.textContent='Lv '+lv+' gerekli'}
-   });
-   return r;
- };
- const oldAgency=window.chooseAgency;
- window.chooseAgency=function(id){
-   const a=agencies.find(x=>x.id===id);
-   if(a&&level()<(a.needLevel||1))return toast('Bu ajans Lv '+a.needLevel+' seviyesinde açılır');
-   return oldAgency.apply(this,arguments);
- };
-
- const oldManagers=renderManagers;
- renderManagers=function(){
-   const box=document.querySelector('#managerList');
-   if(level()<3){if(box)box.innerHTML=lockHtml('Menajer Sistemi · Lv 3','100 şöhrete ulaştığında ilk menajer açılır.');return}
-   const r=oldManagers.apply(this,arguments);
-   [...document.querySelectorAll('#managerList .manager')].forEach((card,i)=>{
-     const m=managers[i];if(!m||m.id==='none')return;
-     const lv=m.needLevel||1,btn=card.querySelector('button');
-     levelTag(card,lv);
-     if(btn&&level()<lv){btn.disabled=true;btn.textContent='Lv '+lv+' gerekli'}
-   });
-   return r;
- };
- const oldManager=window.chooseManager;
- window.chooseManager=function(id){
-   const m=managers.find(x=>x.id===id);
-   if(m&&level()<(m.needLevel||1))return toast('Bu menajer Lv '+m.needLevel+' seviyesinde açılır');
-   return oldManager.apply(this,arguments);
- };
-
- const oldSkill=renderSkillTree;
- renderSkillTree=function(){
-   const box=document.querySelector('#skillTree');
-   if(level()<3){if(box)box.innerHTML=lockHtml('Oyunculuk Uzmanlıkları · Lv 3','Uzmanlık eğitimi Lv 3 seviyesinde açılır.');return}
-   const r=oldSkill.apply(this,arguments);
-   [...document.querySelectorAll('#skillTree .skill-node')].forEach((card,i)=>{
-     const sk=skillDefs[i],lvl=state.specialSkills?.[sk?.id]||0,cost=250000+lvl*500000,btn=card.querySelector('button');
-     if(btn){btn.textContent='Çalış · '+fmt(cost)+' · 12⚡';btn.disabled=lvl>=10||state.money<cost||state.energy<12}
-   });
-   return r;
- };
- window.trainSpecial=function(id){
-   if(level()<3)return toast('Uzmanlıklar Lv 3 seviyesinde açılır');
-   const lvl=state.specialSkills[id]||0,cost=250000+lvl*500000;
-   if(lvl>=10||state.money<cost||state.energy<12)return;
-   state.money-=cost;state.energy-=12;state.day++;state.specialSkills[id]=lvl+1;state.skill+=1;
-   addHistory('🧠 '+skillDefs.find(x=>x.id===id).name+' uzmanlığın '+(lvl+1)+'. seviyeye çıktı.','good');update();
- };
-
- const oldBrands=renderBrands;
- renderBrands=function(){
-   const box=document.querySelector('#brandDeals');
-   if(level()<5){if(box)box.innerHTML=lockHtml('Marka Anlaşmaları · Lv 5','Markalar Lv 5 seviyesinde seni fark etmeye başlar.');return}
-   return oldBrands.apply(this,arguments);
- };
- const oldInternational=renderInternational;
- renderInternational=function(){
-   const box=document.querySelector('#internationalPanel');
-   if(level()<7){if(box)box.innerHTML=lockHtml('Uluslararası Kariyer · Lv 7','Global kariyer merkezi Lv 7 seviyesinde açılır.');return}
-   return oldInternational.apply(this,arguments);
- };
- const oldProduction=renderProduction;
- renderProduction=function(){
-   const box=document.querySelector('#productionPanel');
-   if(level()<10){if(box)box.innerHTML=lockHtml('Yapım Şirketi · Lv 10','Kendi yapım şirketini Lv 10 seviyesinde kurabilirsin.');return}
-   return oldProduction.apply(this,arguments);
- };
-
- const oldRomance=renderRomance;
- renderRomance=function(){
-   if(!state.genderLocked134||!['male','female'].includes(state.gender))return oldRomance.apply(this,arguments);
-   const box=document.querySelector('#romancePanel');
-   if(level()<3){if(box)box.innerHTML=lockHtml('İlişkiler · Lv 3','100 şöhrete ulaşıp Lv 3 olduğunda ilişki sistemi açılır.');return}
-   const r=oldRomance.apply(this,arguments);
-   if(!state.npcPartner){
-     [...document.querySelectorAll('#romancePanel .rs130-person')].forEach(card=>{
-       const text=card.textContent||'',premium=text.includes('Taybrina')||text.includes('Ayaz');
-       const btn=card.querySelector('button'),small=card.querySelector('small');
-       if(btn&&!premium)btn.textContent='Tanış · '+fmt(250000);
-       if(btn&&premium){
-         if(level()<10){btn.disabled=true;btn.textContent='Lv 10 gerekli'}
-         else btn.textContent='Tanış · '+fmt(1000000);
-       }
-       if(premium&&small&&!small.textContent.includes('Lv 10'))small.textContent+=' · 🔒 Premium Lv 10';
-     });
-   }
-   return r;
- };
-
- const meetBase=window.meetNpc130;
- window.meetNpc130=function(id){
-   const need=(id==='ayaz'||id==='taybrina')?10:3;
-   if(level()<need)return toast('Bu ilişki adayı Lv '+need+' seviyesinde açılır');
-   return meetBase.apply(this,arguments);
- };
- const dateBase=window.relationshipDate130;
- window.relationshipDate130=function(){
-   if(level()<3)return toast('İlişkiler Lv 3 seviyesinde açılır');
-   return dateBase.apply(this,arguments);
- };
- const stageBase=window.setRelationStage130;
- window.setRelationStage130=function(stage){
-   const need={flirting:4,dating:5,engaged:6}[stage]||3;
-   if(level()<need)return toast('Bu ilişki adımı Lv '+need+' seviyesinde açılır');
-   return stageBase.apply(this,arguments);
- };
- const weddingBase=window.wedding130;
- window.wedding130=function(){
-   if(level()<7)return toast('Düğün Lv 7 seviyesinde açılır');
-   return weddingBase.apply(this,arguments);
- };
- const childBase=window.planChild130;
- window.planChild130=function(){
-   if(level()<9)return toast('Çocuk planlama Lv 9 seviyesinde açılır');
-   return childBase.apply(this,arguments);
- };
-
- const buyHouseBase=window.buyHouse130;
- window.buyHouse130=function(id){
-   const need=houseLv[id]||1;if(level()<need)return toast('Bu ev Lv '+need+' seviyesinde açılır');
-   return buyHouseBase.apply(this,arguments);
- };
- const buyCarBase=window.buyCar130;
- window.buyCar130=function(id){
-   const need=carLv[id]||1;if(level()<need)return toast('Bu araba Lv '+need+' seviyesinde açılır');
-   return buyCarBase.apply(this,arguments);
- };
-
- function decorateAssets(){
-   const map={
-     'Şehir Stüdyo Dairesi':4,'Oyuncu Loftu':6,'Lüks Penthouse':9,'Celebrity Villa':12,
-     'City Compact':3,'Executive Coupe':5,'Sport GT':8,'Celebrity Luxury':11
-   };
-   [...document.querySelectorAll('#rs130LifeRoot .rs130-store-card')].forEach(card=>{
-     const text=card.textContent||'',name=Object.keys(map).find(n=>text.includes(n));if(!name)return;
-     const need=map[name],btn=card.querySelector('button'),small=card.querySelector('small');
-     if(small&&!small.textContent.includes('Lv '+need))small.textContent+=' · Lv '+need;
-     if(btn&&level()<need&&!btn.textContent.includes('Aktif')){btn.disabled=true;btn.textContent='Lv '+need+' gerekli'}
-   });
- }
-
- const oldUpdate=update;
- update=function(){
-   const r=oldUpdate.apply(this,arguments);
-   try{renderManagers();renderSkillTree();renderBrands();renderInternational();renderProduction();renderRomance();decorateAssets()}catch(_){}
-   return r;
- };
- decorateAssets();
-
- const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;
- const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.5';
- document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.5 — Kapalı Beta':'Rol Senin 1.3.5';
- try{update()}catch(_){}
-})();
-</script>
-
-<script id="rs136WebAssetReset">
-(()=>{
-  const VERSION='1.3.6';
-  const MIGRATION='webAssetReset136';
-
-  function resetWebAssetsOnce(){
-    if(typeof state==='undefined'||!state||!state.name)return false;
-    if(state[MIGRATION]===true)return false;
-
-    const hadHouse=(state.houseId&&state.houseId!=='none')||(Array.isArray(state.ownedHouses)&&state.ownedHouses.some(x=>x&&x!=='none'));
-    const hadCar=(state.carId&&state.carId!=='none')||(Array.isArray(state.ownedCars)&&state.ownedCars.some(x=>x&&x!=='none'));
-    const hadManager=!!state.manager&&state.manager!=='none';
-    const hadAgency=!!state.agency&&state.agency!=='none';
-
-    state.houseId='none';
-    state.carId='none';
-    state.ownedHouses=['none'];
-    state.ownedCars=['none'];
-    state.manager='none';
-    state.agency='none';
-    state[MIGRATION]=true;
-
-    if(hadHouse||hadCar||hadManager||hadAgency){
-      try{addHistory('🔄 Web ekonomi güncellemesi: Ev, araba, menajer ve ajans seçimlerin sıfırlandı. Diğer kariyer ilerlemen korundu.','')}
-      catch(_){}
-    }
-
-    try{save()}catch(_){
-      try{localStorage.setItem('rolSeninSave',JSON.stringify(state))}catch(__){}
-    }
-    try{update()}catch(_){}
-    return true;
-  }
-
-  resetWebAssetsOnce();
-
-  const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;
-  const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.6 WEB';
-  document.title='Rol Senin 1.3.6 — Web';
-
-  window.__RS136_WEB_ASSET_RESET__=true;
-})();
-</script>
-
-<script id="rsBlauvesAssetResetV1">
-(()=>{
-  const TARGET='blauves';
-  const LOCAL_MARK='rsTargetReset_blauves_assets_v1';
-
-  function currentOnlineNick(){
-    const fromOnline=String(window.onlineData?.me?.nickname||'').trim().toLowerCase();
-    if(fromOnline)return fromOnline;
-    try{
-      const el=document.querySelector('#onlineMeStats');
-      const m=(el?.textContent||'').match(/@([a-zA-Z0-9_.-]+)/);
-      if(m)return m[1].toLowerCase();
-    }catch(_){}
-    return '';
-  }
-
-  function applyReset(){
-    if(localStorage.getItem(LOCAL_MARK)==='done')return false;
-    if(currentOnlineNick()!==TARGET)return false;
-    if(typeof state==='undefined'||!state)return false;
-
-    state.houseId='none';
-    state.carId='none';
-    state.ownedHouses=['none'];
-    state.ownedCars=['none'];
-    state.manager='none';
-    state.agency='none';
-
-    try{localStorage.setItem(LOCAL_MARK,'done')}catch(_){}
-    try{addHistory('🔄 Hesap düzenlemesi: Ev, araba, menajer ve ajans verilerin sıfırlandı. Diğer kariyer ilerlemen korundu.','')}catch(_){}
-    try{save()}catch(_){
-      try{localStorage.setItem('rolSeninSave',JSON.stringify(state))}catch(__){}
-    }
-    try{update()}catch(_){}
-    try{toast('Ev, araba, menajer ve ajans sıfırlandı')}catch(_){}
-    return true;
-  }
-
-  const baseRenderOnline=window.renderOnline;
-  if(typeof baseRenderOnline==='function'){
-    window.renderOnline=function(){
-      const r=baseRenderOnline.apply(this,arguments);
-      applyReset();
-      return r;
-    };
-  }
-
-  const baseRefreshOnline=window.refreshOnline;
-  if(typeof baseRefreshOnline==='function'){
-    window.refreshOnline=async function(){
-      const r=await baseRefreshOnline.apply(this,arguments);
-      applyReset();
-      return r;
-    };
-  }
-
-  // Also catch already-authenticated sessions after initial page load.
-  setTimeout(applyReset,800);
-  setTimeout(applyReset,2500);
-
-  window.__RS_BLAUVES_ASSET_RESET_V1__=true;
-})();
-</script>
-
-<script id="rs137BlauvesReset">
-(()=>{
-  const TARGET='blauves';
-  const FLAG='blauvesAssetReset137';
-
-  async function resetBlauvesAssets137(){
-    try{
-      if(!onlineToken||!state||state[FLAG]===true)return false;
-      const me=await rpc('actor_me',{p_token:onlineToken});
-      if(String(me?.nickname||'').trim().toLowerCase()!==TARGET)return false;
-
-      state.houseId='none';
-      state.carId='none';
-      state.ownedHouses=['none'];
-      state.ownedCars=['none'];
-      state.manager='none';
-      state.agency='none';
-      state[FLAG]=true;
-
-      try{addHistory('🔄 Hesap düzenlemesi: ev, araba, menajer ve ajans kayıtların sıfırlandı. Diğer kariyer ilerlemen korundu.','')}catch(_){}
-      try{save()}catch(_){try{localStorage.setItem('rolSeninSave',JSON.stringify(state))}catch(__){}}
-      try{update()}catch(_){}
-      return true;
-    }catch(_){return false}
-  }
-
-  const oldDoAuth137=doAuth;
-  doAuth=async function(mode){
-    const r=await oldDoAuth137.apply(this,arguments);
-    await resetBlauvesAssets137();
-    return r;
-  };
-
-  const oldTrySession137=tryOnlineSession;
-  tryOnlineSession=async function(){
-    const r=await oldTrySession137.apply(this,arguments);
-    await resetBlauvesAssets137();
-    return r;
-  };
-
-  setTimeout(()=>{resetBlauvesAssets137()},1200);
-  window.__RS137_BLAUVES_RESET__=true;
-})();
-</script>
+<script id="rs134Script">(()=>{const VERSION='1.3.8';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.8';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.8 — Kapalı Beta':'Rol Senin 1.3.8';})();</script>
 </body>
 </html>
