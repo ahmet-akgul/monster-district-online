@@ -100,7 +100,7 @@ html{scroll-behavior:smooth;scrollbar-gutter:stable}body{background-attachment:f
 
 </style>
 
-<style>.film139{display:grid!important;grid-template-columns:minmax(75px,110px) 1fr;gap:14px}.art139{background:linear-gradient(145deg,#1d2439,#763345);color:white;padding:12px;min-height:100px;display:grid;align-content:space-between;border-radius:8px}.art139 span{font-size:24px}.art139.tone1{background:linear-gradient(145deg,#142d29,#526f51)}.art139.tone2{background:linear-gradient(145deg,#4a2338,#94522d)}#activeContracts button{margin:4px}#offers139 article{margin:8px 0}</style></head>
+<style>.film139{display:grid!important;grid-template-columns:minmax(75px,110px) 1fr;gap:14px}.art139{background:linear-gradient(145deg,#1d2439,#763345);color:white;padding:12px;min-height:100px;display:grid;align-content:space-between;border-radius:8px}.art139 span{font-size:24px}.art139.tone1{background:linear-gradient(145deg,#142d29,#526f51)}.art139.tone2{background:linear-gradient(145deg,#4a2338,#94522d)}#activeContracts button{margin:4px}#offers139 article{margin:8px 0}</style><style id="firstRoleGuideStyle">.tour103{max-height:calc(100dvh - 110px);overflow:auto;bottom:max(88px,env(safe-area-inset-bottom))}.tour103 h3{font-size:calc(16px * var(--rs129-control-scale,1))}.tour103 p{font-size:calc(12px * var(--rs129-control-scale,1));line-height:1.5}.tour103-foot{flex-wrap:wrap;position:sticky;bottom:0;background:var(--nav);padding-top:8px}.tour103-foot button{min-height:calc(42px * var(--rs129-control-scale,1));font-size:calc(11px * var(--rs129-control-scale,1))}@media(max-width:560px){.tour103-foot span{flex-basis:100%}}</style></head>
 <body>
 <div class="shell">
   <header class="topbar">
@@ -1691,7 +1691,7 @@ body.rs119-refine .social114-profile-box{border-radius:19px}
   ['online','Online dünya','Nick + şifre ile online hesaba bağlanırsın. Arkadaş ekleme, proje daveti, ilişki ve Direct burada; oyuncuların çevrimiçi/son görülme bilgisi de görünür.','.page[data-page="online"] .online-shell'],
   ['home','Alt menü','Oyunun ana bölümleri arasında buradan geçiş yaparsın. Hangi sayfadaysan o sekme vurgulanır.','.tabs'],
   ['home','Rehber ve görünüm','Sağ üstteki ❔ ile bu rehberi tekrar açabilir, 🎨 ile görünümü değiştirebilirsin. Ayarlar da kariyer kaydını yönetir.','.top-actions'],
-  ['home','Hazırsın!','Önce küçük seçmelerle oyunculuğunu ve şöhretini yükselt. Enerjini sıfırlama, kazancını gelişime ayır ve kariyer büyüdükçe Stüdyo ile Online özelliklerini kullan.','.profile']
+  ['castings','İlk rolüne gir','Aşağıdaki uygun seçmede “Seçme Sahnesine Gir” düğmesine bas. Performansını seçip sonucu gör. Kazandığın para ve şöhret sonuç ekranında yazacak.','#allJobs .job button:not(:disabled)']
  ];
  let arrow=document.querySelector('#rs121TourArrow');
  if(!arrow){arrow=document.createElement('div');arrow.id='rs121TourArrow';arrow.textContent='👇';document.body.appendChild(arrow)}
@@ -1725,12 +1725,12 @@ body.rs119-refine .social114-profile-box{border-radius:19px}
    document.querySelector('#tourTitle103').textContent=title;
    document.querySelector('#tourText103').innerHTML=text+'<span class="rs121-tip">Vurgulanan alanı ekranda görebilirsin.</span>';
    document.querySelector('#tourPrev103').disabled=tourIndex103===0;
-   document.querySelector('#tourNext103').textContent=tourIndex103===steps.length-1?'Bitir ✓':'İleri →';
+   document.querySelector('#tourNext103').textContent=tourIndex103===steps.length-1?'İlk seçmeye git →':'İleri →';
    document.querySelector('#tour103').classList.add('show');
    spot(selector);
  };
  const oldFinish=window.finishTour103||finishTour103;
- window.finishTour103=function(){clearSpot();document.querySelector('#tour103').classList.remove('show');localStorage.setItem('rolSeninTour103','done')};
+ window.finishTour103=function(){clearSpot();document.querySelector('#tour103').classList.remove('show');localStorage.setItem('rolSeninTour103','done');goPage103('castings');document.querySelector('#allJobs .job button:not(:disabled)')?.scrollIntoView({block:'center'})};
  document.querySelector('#tourSkip103').onclick=window.finishTour103;
  document.querySelector('#tourNext103').onclick=()=>{if(tourIndex103<steps.length-1){tourIndex103++;window.renderTour103()}else window.finishTour103()};
  document.querySelector('#tourPrev103').onclick=()=>{if(tourIndex103>0){tourIndex103--;window.renderTour103()}};
@@ -3332,7 +3332,7 @@ body input,body select,body textarea{
 })();
 </script>
 
-<script id="rs134Script">(()=>{const VERSION='1.3.9';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';})();</script>
+<script id="rs134Script">(()=>{const VERSION='1.3.10';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.10';document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.10 — Kapalı Beta':'Rol Senin 1.3.10';})();</script>
 
 <style id="rs134Style">
 .rs134-lockable{position:relative!important;overflow:hidden!important}
@@ -3355,7 +3355,7 @@ body input,body select,body textarea{
 </style>
 <script id="rs134Script">
 (()=>{
- const VERSION='1.3.9';
+ const VERSION='1.3.10';
 
  // Stable absolute prices. No cumulative multipliers on reload.
  const agencyPrices={starter:60000000,pro:200000000,elite:650000000};
@@ -3475,8 +3475,8 @@ body input,body select,body textarea{
  renderUnlocks134();
 
  const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;
- const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';
- document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';
+ const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.10';
+ document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.10 — Kapalı Beta':'Rol Senin 1.3.10';
 })();
 </script>
 <style id="rs134Style">
@@ -3492,6 +3492,6 @@ body input,body select,body textarea{
 #settingsBtn.needs-gender134{position:relative}#settingsBtn.needs-gender134:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;right:3px;top:3px;background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent)}
 @media(max-width:700px){.core-gender-setting134{display:grid!important}.core-gender-setting134>div:last-child{min-width:0;width:100%}}
 </style>
-<script id="rs134Script">(()=>{const VERSION='1.3.9';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.9';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.9 — Kapalı Beta':'Rol Senin 1.3.9';})();</script>
+<script id="rs134Script">(()=>{const VERSION='1.3.10';const tag=document.querySelector('.vtag');if(tag)tag.textContent=VERSION;const live=document.querySelector('#liveBuildBadge112');if(live)live.textContent='v1.3.10';try{syncGender134()}catch(_){}try{renderRomance()}catch(_){}document.title=document.documentElement.dataset.playConsole==='closed-beta'?'Rol Senin 1.3.10 — Kapalı Beta':'Rol Senin 1.3.10';})();</script>
 </body>
 </html>
