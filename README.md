@@ -33,7 +33,7 @@ Monster District Online is an experimental browser game focused on fast movement
 ## Project structure
 
 ```text
-ben10-oyunu/
+monster-district-online/
 └── monster-district-online/
     └── m1.js
 ```
